@@ -37,12 +37,14 @@
     --red-soft: rgba(239, 68, 68, 0.08);
 
     width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
     color: var(--text);
 
     display: flex;
     flex-direction: column;
 
-    gap: 20px;
+    gap: 22px;
 
     font-size: 14px;
 }
@@ -82,7 +84,7 @@
 
     color: #f8fafc;
 
-    font-size: 32px;
+    font-size: clamp(26px, 3vw, 34px);
     line-height: 1.2;
 
     font-weight: 750;
@@ -97,7 +99,7 @@
 
     color: var(--muted);
 
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -112,20 +114,20 @@
 
     gap: 9px;
 
-    padding: 9px 14px;
+    padding: 8px 12px;
 
-    border: 1px solid rgba(34, 197, 94, 0.24);
+    border: 1px solid rgba(148, 163, 184, 0.18);
 
     border-radius: 999px;
 
-    background: rgba(34, 197, 94, 0.06);
+    background: rgba(148, 163, 184, 0.07);
 
-    color: #86efac;
+    color: #c4d0df;
 
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
 
-    letter-spacing: 0.5px;
+    letter-spacing: 0.35px;
 
     white-space: nowrap;
 }
@@ -136,9 +138,68 @@
 
     border-radius: 50%;
 
-    background: #22c55e;
+    background: #91a3ba;
+}
 
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+.alerts-status.has-open {
+    border-color: rgba(245, 158, 11, .23);
+    background: rgba(245, 158, 11, .07);
+    color: #fcd34d;
+}
+
+.alerts-status.has-open .status-dot {
+    background: #f59e0b;
+}
+
+.alerts-status.queue-clear {
+    border-color: rgba(34, 197, 94, .22);
+    background: rgba(34, 197, 94, .07);
+    color: #86efac;
+}
+
+.alerts-status.queue-clear .status-dot {
+    background: #22c55e;
+}
+
+.alert-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.alert-summary-card {
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: linear-gradient(145deg, #111f33, #0d192b);
+}
+
+.alert-summary-label {
+    color: #9aabc1;
+    font-size: 11px;
+    font-weight: 680;
+}
+
+.alert-summary-value {
+    margin-top: 9px;
+    color: #f1f5f9;
+    font-size: 25px;
+    font-weight: 760;
+    letter-spacing: -.4px;
+    line-height: 1.1;
+}
+
+.alert-summary-card.open .alert-summary-value {
+    color: #fcd34d;
+}
+
+.alert-summary-card.critical .alert-summary-value {
+    color: #fda4af;
+}
+
+.alert-summary-card.resolved .alert-summary-value {
+    color: #86efac;
 }
 
 
@@ -149,16 +210,11 @@
 .alert-panel {
     overflow: hidden;
 
-    border: 1px solid var(--border);
+    border: 1px solid #293b55;
 
     border-radius: 12px;
 
-    background:
-        linear-gradient(
-            145deg,
-            rgba(13, 26, 45, 0.98),
-            rgba(9, 20, 35, 0.98)
-        );
+    background: linear-gradient(145deg, #111d30, #0e192a);
 }
 
 
@@ -248,9 +304,17 @@
 
     color: #6f85a1;
 
-    font-size: 13px;
-
     pointer-events: none;
+}
+
+.search-icon svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
 }
 
 .search-input {
@@ -802,6 +866,10 @@
 
 @media (max-width: 800px) {
 
+    .alert-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .alerts-header {
         align-items: flex-start;
 
@@ -832,6 +900,18 @@
 
     .alerts-page {
         gap: 16px;
+    }
+
+    .alert-summary-grid {
+        gap: 9px;
+    }
+
+    .alert-summary-card {
+        padding: 14px;
+    }
+
+    .alert-summary-value {
+        font-size: 22px;
     }
 
     .alerts-title {
@@ -897,6 +977,18 @@
 
 <div class="alerts-page">
 
+    {% set alert_counts = namespace(open=0, critical=0, resolved=0) %}
+    {% for alert in alerts %}
+        {% if alert.status|lower == "open" %}
+            {% set alert_counts.open = alert_counts.open + 1 %}
+            {% if alert.severity|lower == "critical" %}
+                {% set alert_counts.critical = alert_counts.critical + 1 %}
+            {% endif %}
+        {% elif alert.status|lower == "resolved" %}
+            {% set alert_counts.resolved = alert_counts.resolved + 1 %}
+        {% endif %}
+    {% endfor %}
+
 
     <!-- =====================================================
          PAGE HEADER
@@ -906,30 +998,52 @@
 
         <div class="alerts-header-left">
 
-            <p class="alerts-eyebrow">
-                Security Operations Center / Detection
-            </p>
+            <p class="alerts-eyebrow">Security operations / triage</p>
 
             <h1 class="alerts-title">
                 Security Alerts
             </h1>
 
             <p class="alerts-subtitle">
-                Review and resolve security events detected by CyberShield AI.
+                Review model-generated alerts, filter the queue, and record
+                which items have been resolved.
             </p>
 
         </div>
 
 
-        <div class="alerts-status">
+        <div class="alerts-status{% if alert_counts.open %} has-open{% else %} queue-clear{% endif %}">
 
             <span class="status-dot"></span>
 
-            Monitoring Active
+            {% if alert_counts.open %}
+                {{ alert_counts.open }} open alert{% if alert_counts.open != 1 %}s{% endif %}
+            {% else %}
+                Queue clear
+            {% endif %}
 
         </div>
 
     </div>
+
+    <section class="alert-summary-grid" aria-label="Alert queue summary">
+        <div class="alert-summary-card">
+            <div class="alert-summary-label">Total alerts</div>
+            <div class="alert-summary-value">{{ alerts|length }}</div>
+        </div>
+        <div class="alert-summary-card open">
+            <div class="alert-summary-label">Open</div>
+            <div class="alert-summary-value">{{ alert_counts.open }}</div>
+        </div>
+        <div class="alert-summary-card critical">
+            <div class="alert-summary-label">Open critical</div>
+            <div class="alert-summary-value">{{ alert_counts.critical }}</div>
+        </div>
+        <div class="alert-summary-card resolved">
+            <div class="alert-summary-label">Resolved</div>
+            <div class="alert-summary-value">{{ alert_counts.resolved }}</div>
+        </div>
+    </section>
 
 
     <!-- =====================================================
@@ -971,8 +1085,11 @@
 
             <div class="search-box">
 
-                <span class="search-icon">
-                    🔎
+                <span class="search-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m16 16 4 4"></path>
+                    </svg>
                 </span>
 
                 <input
@@ -1048,7 +1165,7 @@
                 </option>
 
                 <option value="csv">
-                    Dataset Analysis
+                    Batch Analysis
                 </option>
 
             </select>

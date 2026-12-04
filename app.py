@@ -1,5 +1,6 @@
 import os
 import secrets
+import queue
 from pathlib import Path
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -41,8 +42,12 @@ from werkzeug.utils import secure_filename
 
 from extensions import db, login_manager, csrf
 from ml.inference import (
-    analyze_uploaded_csv,
-    load_detection_model
+    SUPPORTED_UPLOAD_EXTENSIONS,
+    analyze_uploaded_file,
+    load_detection_bundle
+)
+from ml.scoring import (
+    assess_attack_probabilities
 )
 
 try:
@@ -66,6 +71,24 @@ MODEL_PATH = BASE_DIR / "models" / "cybershield_model.joblib"
 
 UPLOAD_MAX_SIZE = 100 * 1024 * 1024
 APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+
+
+def read_boolean_setting(name, default):
+    value = os.getenv(name)
+    if value is None:
+        return default
+    normalized = value.strip().casefold()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    raise RuntimeError(f"{name} must be set to true or false.")
+
+
+MODEL_ALERTS_ENABLED = read_boolean_setting(
+    "CYBERSHIELD_ENABLE_MODEL_ALERTS",
+    APP_ENV != "production"
+)
 
 
 def resolve_secret_key(environment, configured_key):
@@ -111,6 +134,11 @@ LIVE_FLOW_MAX_EVENTS = 25
 LIVE_FLOW_MAX_ACTIVE = 500
 LIVE_FLOW_MAX_PACKET_SAMPLES = 256
 LIVE_MONITOR_MODEL_CACHE = None
+LIVE_INFERENCE_QUEUE_SIZE = 256
+LIVE_INFERENCE_QUEUE = queue.Queue(maxsize=LIVE_INFERENCE_QUEUE_SIZE)
+LIVE_INFERENCE_WORKER = None
+LIVE_INFERENCE_WORKER_LOCK = threading.Lock()
+LIVE_MONITOR_MODEL_CACHE_LOCK = threading.Lock()
 
 
 def get_live_monitor_state(user_id):
@@ -130,6 +158,9 @@ def get_live_monitor_state(user_id):
             "flows_analyzed": 0,
             "benign_predictions": 0,
             "attack_predictions": 0,
+            "higher_score_predictions": 0,
+            "inference_queue_dropped": 0,
+            "inference_queue_pending": 0,
             "alerts_created": 0,
             "inference_errors": 0,
             "model_features": 0,
@@ -229,6 +260,15 @@ def get_live_flow_store(user_id):
     return LIVE_MONITOR_FLOWS.setdefault(user_id, {})
 
 
+def is_current_live_flow_snapshot(user_id, key, snapshot):
+    """Check that a queued flow has not expired or been replaced."""
+    live_flow = LIVE_MONITOR_FLOWS.get(user_id, {}).get(key)
+    return (
+        live_flow is not None
+        and live_flow.get("first_seen") == snapshot.get("first_seen")
+    )
+
+
 def _packet_network_fields(packet):
     """Extract network/transport fields without retaining Scapy objects."""
     src = dst = "-"
@@ -292,6 +332,7 @@ def _new_flow(now, src, dst, src_port, dst_port, protocol):
         "forward_direction": (src, src_port, dst, dst_port),
         "last_prediction_at": 0.0,
         "prediction_packet_count": 0,
+        "inference_pending": False,
         "alert_created": False,
     }
 
@@ -508,56 +549,205 @@ def update_live_flow(user_id, packet):
 
         flow["prediction_packet_count"] += 1
 
+        if flow.get("inference_pending", False):
+            return
+
         if flow["prediction_packet_count"] < LIVE_FLOW_PREDICT_PACKET_INTERVAL:
             return
 
         flow["prediction_packet_count"] = 0
+        flow["inference_pending"] = True
 
-        # Copy the flow while holding the lock so the background Scapy
-        # callback can continue updating the live flow safely during inference.
         flow_snapshot = dict(flow)
         flow_snapshot["fwd_lengths"] = list(flow["fwd_lengths"])
         flow_snapshot["bwd_lengths"] = list(flow["bwd_lengths"])
         flow_snapshot["fwd_times"] = list(flow["fwd_times"])
         flow_snapshot["bwd_times"] = list(flow["bwd_times"])
+        monitor_started_at = get_live_monitor_state(user_id)["started_at"]
 
-    # Do model work outside the packet-state lock.
-    try:
-        model, feature_columns, target_mapping = load_live_detection_model()
-        features = build_live_flow_features(flow_snapshot, feature_columns)
-        prediction = model.predict(features)[0]
-        probabilities = model.predict_proba(features)[0]
-        confidence = float(np.max(probabilities) * 100.0)
-        mapped = target_mapping.get(str(prediction), target_mapping.get(prediction, prediction))
-        mapped = str(mapped)
+    queue_live_flow_prediction({
+        "user_id": user_id,
+        "monitor_started_at": monitor_started_at,
+        "key": key,
+        "flow": flow_snapshot,
+        "protocol": protocol,
+        "src": src,
+        "dst": dst,
+        "src_port": src_port,
+        "dst_port": dst_port,
+        "packet_length": packet_len
+    })
 
+
+def queue_live_flow_prediction(task):
+    """Queue model work without blocking the packet-capture callback."""
+    user_id = task["user_id"]
+    with LIVE_MONITOR_LOCK:
         state = get_live_monitor_state(user_id)
+        state["inference_queue_pending"] += 1
+
+    try:
+        LIVE_INFERENCE_QUEUE.put_nowait(task)
+    except queue.Full:
         with LIVE_MONITOR_LOCK:
+            state = get_live_monitor_state(user_id)
+            state["inference_queue_pending"] = max(
+                0,
+                state["inference_queue_pending"] - 1
+            )
+            state["inference_queue_dropped"] += 1
+            flow = LIVE_MONITOR_FLOWS.get(user_id, {}).get(task["key"])
+            if (
+                flow is not None
+                and flow.get("first_seen")
+                == task["flow"].get("first_seen")
+            ):
+                flow["inference_pending"] = False
+        return False
+    return True
+
+
+def ensure_live_inference_worker():
+    """Start the single bounded-queue consumer if it is not already running."""
+    global LIVE_INFERENCE_WORKER
+
+    with LIVE_INFERENCE_WORKER_LOCK:
+        if (
+            LIVE_INFERENCE_WORKER is not None
+            and LIVE_INFERENCE_WORKER.is_alive()
+        ):
+            return
+
+        LIVE_INFERENCE_WORKER = threading.Thread(
+            target=live_inference_worker,
+            name="cybershield-live-inference",
+            daemon=True
+        )
+        LIVE_INFERENCE_WORKER.start()
+
+
+def live_inference_worker():
+    """Run model inference and persistence outside Scapy's packet callback."""
+    while True:
+        task = LIVE_INFERENCE_QUEUE.get()
+        try:
+            process_live_flow_prediction(task)
+        except Exception:
+            app.logger.exception("Unexpected live inference worker error")
+        finally:
+            user_id = task["user_id"]
+            with LIVE_MONITOR_LOCK:
+                state = get_live_monitor_state(user_id)
+                state["inference_queue_pending"] = max(
+                    0,
+                    state["inference_queue_pending"] - 1
+                )
+                flow = LIVE_MONITOR_FLOWS.get(user_id, {}).get(task["key"])
+                if (
+                    flow is not None
+                    and flow.get("first_seen")
+                    == task["flow"].get("first_seen")
+                ):
+                    flow["inference_pending"] = False
+            LIVE_INFERENCE_QUEUE.task_done()
+
+
+def process_live_flow_prediction(task):
+    """Score one immutable flow snapshot and emit candidate events."""
+    user_id = task["user_id"]
+    key = task["key"]
+    flow_snapshot = task["flow"]
+    protocol = task["protocol"]
+    src = task["src"]
+    dst = task["dst"]
+    src_port = task["src_port"]
+    dst_port = task["dst_port"]
+    packet_length = task["packet_length"]
+
+    try:
+        with LIVE_MONITOR_LOCK:
+            state = get_live_monitor_state(user_id)
+            if (
+                not state["running"]
+                or state["started_at"] != task["monitor_started_at"]
+                or not is_current_live_flow_snapshot(
+                    user_id,
+                    key,
+                    flow_snapshot
+                )
+            ):
+                return
+
+        (
+            model,
+            feature_columns,
+            target_mapping,
+            decision_policy
+        ) = load_live_detection_model()
+        features = build_live_flow_features(flow_snapshot, feature_columns)
+        probabilities = model.predict_proba(features)[0]
+        assessment = assess_attack_probabilities(
+            probabilities,
+            model.classes_,
+            target_mapping,
+            decision_policy["review_score_threshold"],
+            decision_policy["higher_score_threshold"]
+        )[0]
+        mapped = assessment["attack_type"]
+        attack_score = assessment["attack_score"] * 100.0
+        tier = assessment["tier"]
+
+        with LIVE_MONITOR_LOCK:
+            state = get_live_monitor_state(user_id)
+            if (
+                not state["running"]
+                or state["started_at"] != task["monitor_started_at"]
+                or not is_current_live_flow_snapshot(
+                    user_id,
+                    key,
+                    flow_snapshot
+                )
+            ):
+                return
+
             state["flows_analyzed"] += 1
             state["model_features"] = len(feature_columns)
             state["last_prediction"] = (
-                f"{mapped} ({confidence:.1f}% raw model score; uncalibrated)"
+                f"Below review threshold ({attack_score:.1f}% raw attack score)"
+                if tier == "below_threshold"
+                else (
+                    f"{mapped} "
+                    f"{'higher-score' if tier == 'higher_score' else 'review'} candidate "
+                    f"({attack_score:.1f}% raw attack score; uncalibrated)"
+                )
             )
 
-            if mapped.upper() == "BENIGN":
+            if tier == "below_threshold":
                 state["benign_predictions"] += 1
             else:
                 state["attack_predictions"] += 1
+                state["threat_count"] += 1
+                if tier == "higher_score":
+                    state["higher_score_predictions"] += 1
 
-        if mapped.upper() != "BENIGN":
-            should_create_alert = False
+        if tier != "below_threshold":
+            should_create_alert = (
+                tier == "higher_score" and MODEL_ALERTS_ENABLED
+            )
 
             state = get_live_monitor_state(user_id)
             with LIVE_MONITOR_LOCK:
-                state["threat_count"] += 1
-
-                # Create one persistent alert for the first ATTACK prediction
-                # of this flow. Subsequent predictions update the live monitor
-                # but do not spam the Alerts table.
                 live_flow = LIVE_MONITOR_FLOWS.get(user_id, {}).get(key)
-                if live_flow is not None and not live_flow.get("alert_created", False):
+                if (
+                    should_create_alert
+                    and live_flow is not None
+                    and live_flow.get("first_seen")
+                    == flow_snapshot.get("first_seen")
+                    and not live_flow.get("alert_created", False)
+                ):
                     live_flow["alert_created"] = True
-                    should_create_alert = True
+                else:
+                    should_create_alert = False
 
                 event = {
                     "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -566,34 +756,30 @@ def update_live_flow(user_id, packet):
                     "src": src,
                     "dst": dst,
                     "summary": (
-                        f"{mapped} model prediction | "
-                        f"{confidence:.1f}% raw score | "
+                        f"{mapped} {'higher-score' if tier == 'higher_score' else 'review'} candidate | "
+                        f"{attack_score:.1f}% raw attack score | "
                         f"{src}:{src_port} → {dst}:{dst_port}"
                     ),
-                    "length": int(len(packet)),
+                    "length": int(packet_length),
                     "threat": True,
                     "attack_type": mapped,
-                    "confidence": round(confidence, 2),
-                    "severity": (
-                        "Critical" if confidence >= 95
-                        else "High" if confidence >= 85
-                        else "Medium"
-                    )
+                    "confidence": round(attack_score, 2),
+                    "tier": tier
                 }
                 state["events"].append(event)
                 state["events"] = state["events"][-LIVE_FLOW_MAX_EVENTS:]
                 state["message"] = (
-                    f"Model classified this flow as {mapped} "
-                    f"({confidence:.1f}% raw score; uncalibrated)."
+                    f"{mapped} {'higher-score' if tier == 'higher_score' else 'review'} "
+                    f"candidate ({attack_score:.1f}% raw attack score; uncalibrated)."
                 )
 
             if should_create_alert:
                 alert_created = create_live_attack_alert(
                     user_id=user_id,
                     attack_type=mapped,
-                    confidence=confidence,
+                    confidence=attack_score,
                     flow=flow_snapshot,
-                    packet_length=len(packet)
+                    packet_length=packet_length
                 )
 
                 with LIVE_MONITOR_LOCK:
@@ -604,11 +790,14 @@ def update_live_flow(user_id, packet):
                         # Allow a later ATTACK prediction to retry if the DB
                         # insert failed.
                         live_flow = LIVE_MONITOR_FLOWS.get(user_id, {}).get(key)
-                        if live_flow is not None:
+                        if (
+                            live_flow is not None
+                            and live_flow.get("first_seen")
+                            == flow_snapshot.get("first_seen")
+                        ):
                             live_flow["alert_created"] = False
 
     except Exception as error:
-        # Packet capture must continue even if the model cannot score a flow.
         state = get_live_monitor_state(user_id)
         with LIVE_MONITOR_LOCK:
             state["inference_errors"] += 1
@@ -621,22 +810,16 @@ def update_live_flow(user_id, packet):
 def create_live_attack_alert(user_id, attack_type, confidence, flow, packet_length):
     """Create one database alert for a live attack flow.
 
-    Alerts are created only once per flow so repeated ML predictions for the
-    same active flow do not flood the Alerts page.
+    Alerts are created only for higher-score candidates and once per flow.
     """
-    severity = (
-        "critical" if confidence >= 95
-        else "high" if confidence >= 85
-        else "medium"
-    )
-
     timestamp = datetime.now(timezone.utc)
 
     description = "\n".join([
-        "A live network flow was classified as an attack by the CyberShield AI model.",
+        "A live flow exceeded the higher-score screening threshold.",
+        "This is an uncalibrated model candidate, not a confirmed incident.",
         "",
-        f"Attack type: {attack_type}",
-        f"Raw model score (uncalibrated): {confidence:.2f}%",
+        f"Suggested attack category: {attack_type}",
+        f"Raw aggregate attack score (uncalibrated): {confidence:.2f}%",
         f"Source IP: {flow.get('src', 'N/A')}",
         f"Destination IP: {flow.get('dst', 'N/A')}",
         f"Source Port: {flow.get('src_port', 'N/A')}",
@@ -651,9 +834,9 @@ def create_live_attack_alert(user_id, attack_type, confidence, flow, packet_leng
     try:
         with app.app_context():
             alert = Alert(
-                title=f"Live model prediction: {attack_type}",
+                title=f"Higher-score live candidate: {attack_type}",
                 description=description,
-                severity=severity,
+                severity="medium",
                 status="open",
                 source="Live network ML detection",
                 user_id=user_id
@@ -684,10 +867,11 @@ def load_live_detection_model():
     """Load and cache the existing CyberShield model for live inference."""
     global LIVE_MONITOR_MODEL_CACHE
 
-    if LIVE_MONITOR_MODEL_CACHE is None:
-        LIVE_MONITOR_MODEL_CACHE = load_detection_model()
+    with LIVE_MONITOR_MODEL_CACHE_LOCK:
+        if LIVE_MONITOR_MODEL_CACHE is None:
+            LIVE_MONITOR_MODEL_CACHE = load_detection_bundle()
 
-    return LIVE_MONITOR_MODEL_CACHE
+        return LIVE_MONITOR_MODEL_CACHE
 
 
 def add_packet_activity(user_id, packet):
@@ -771,6 +955,7 @@ def packet_capture_worker(user_id, interface):
         return
 
     try:
+        ensure_live_inference_worker()
         sniffer = AsyncSniffer(
             iface=interface,
             prn=lambda packet: add_packet_activity(user_id, packet),
@@ -922,7 +1107,7 @@ def format_datetime_ist(value):
 def request_entity_too_large(error):
     flash(
         "The uploaded file is larger than the 100 MB upload limit. "
-        "Please choose a smaller CSV file.",
+        "Please choose a smaller file.",
         "error"
     )
     return redirect(url_for("analysis"))
@@ -1134,6 +1319,7 @@ def home():
     ).order_by(
         AnalysisRun.created_at.desc()
     ).first()
+    monitor_state = get_live_monitor_state(current_user.id)
 
     return render_template(
         "dashboard.html",
@@ -1142,6 +1328,7 @@ def home():
         critical_alerts=critical_alerts,
         recent_alerts=recent_alerts,
         latest_run=latest_run,
+        monitor_state=monitor_state,
         model_ready=MODEL_PATH.is_file()
     )
 
@@ -1302,7 +1489,7 @@ def logout():
 
 
 # --------------------------------------------------
-# DATASET ANALYSIS AND CSV UPLOAD
+# DATASET ANALYSIS AND FILE UPLOAD
 # --------------------------------------------------
 
 @app.route("/analysis", methods=["GET", "POST"])
@@ -1318,7 +1505,7 @@ def analysis():
         if uploaded_file is None or not uploaded_file.filename:
 
             flash(
-                "No CSV file was received. Select a file and try again.",
+                "No file was received. Select a file and try again.",
                 "error"
             )
 
@@ -1341,14 +1528,18 @@ def analysis():
 
                 flash(
                     "The selected file contains 0 bytes. "
-                    "Check the CSV file and select it again.",
+                    "Check the file and select it again.",
                     "error"
                 )
 
-            elif not filename.lower().endswith(".csv"):
-
+            elif os.path.splitext(filename)[1].lower() not in (
+                SUPPORTED_UPLOAD_EXTENSIONS
+            ):
                 flash(
-                    "Only CSV files are supported.",
+                    "Unsupported file type. Use CSV, TSV, JSON/JSONL, "
+                    "Excel (.xlsx), Parquet, or a delimited log with "
+                    "the required flow features. Raw PCAP/PCAPNG and "
+                    "PDF files are not supported.",
                     "error"
                 )
 
@@ -1358,8 +1549,9 @@ def analysis():
 
                     uploaded_file.stream.seek(0)
 
-                    result = analyze_uploaded_csv(
-                        uploaded_file.stream
+                    result = analyze_uploaded_file(
+                        uploaded_file.stream,
+                        filename
                     )
 
                     analysis_run = AnalysisRun(
@@ -1372,8 +1564,12 @@ def analysis():
 
                     db.session.add(analysis_run)
 
-                    # Create one investigation alert per detected attack category.
-                    if result["threats_detected"] > 0:
+                    # Persist only the higher-score tier; lower-score candidates
+                    # remain in the analysis result for manual review.
+                    if (
+                        MODEL_ALERTS_ENABLED
+                        and result.get("higher_score_candidates", 0) > 0
+                    ):
 
                         for attack in result.get("attack_breakdown", []):
 
@@ -1382,6 +1578,9 @@ def analysis():
                             ).strip()
 
                             attack_count = int(attack.get("count", 0))
+                            higher_score_count = int(
+                                attack.get("higher_score_count", 0)
+                            )
                             attack_percentage = float(
                                 attack.get("percentage", 0)
                             )
@@ -1389,33 +1588,30 @@ def analysis():
                                 attack.get("average_confidence", 0)
                             )
 
-                            if attack_count <= 0:
+                            if higher_score_count <= 0:
                                 continue
-
-                            # Relative alert-priority heuristic, not impact scoring.
-                            if attack_percentage >= 50:
-                                severity = "critical"
-                            elif attack_percentage >= 10:
-                                severity = "high"
-                            else:
-                                severity = "medium"
 
                             description_lines = [
                                 (
-                                    f"{attack_count:,} records classified as "
-                                    f"{attack_type} were detected. "
-                                    f"This represents {attack_percentage:.2f}% "
-                                    f"of all detected attack records."
+                                    f"{higher_score_count:,} higher-score review "
+                                    f"candidates suggested {attack_type}. "
+                                    f"There were {attack_count:,} total candidates "
+                                    f"in this category."
                                 ),
+                                "Raw model scores are uncalibrated; this is not a confirmed incident.",
                                 f"Dataset: {filename}.",
                                 (
                                     f"Total analyzed records: "
                                     f"{result['total_records']:,}."
                                 ),
                                 (
-                                    f"Average raw model score for this "
-                                    f"attack category (uncalibrated): "
+                                    f"Average aggregate attack score for this "
+                                    f"category (uncalibrated): "
                                     f"{average_confidence:.2f}%."
+                                ),
+                                (
+                                    f"Candidate share: {attack_percentage:.2f}% "
+                                    "of review candidates."
                                 ),
                                 "",
                                 "REPRESENTATIVE FLOW DETAILS (up to 3 samples):"
@@ -1467,11 +1663,11 @@ def analysis():
                                 ])
 
                             alert = Alert(
-                                title=f"{attack_type} Detected",
-                                description="\\n".join(description_lines),
-                                severity=severity,
+                                title=f"Higher-score model candidate: {attack_type}",
+                                description="\n".join(description_lines),
+                                severity="medium",
                                 status="open",
-                                source="CSV machine-learning analysis",
+                                source="File model screening",
                                 user_id=current_user.id
                             )
 
@@ -1482,7 +1678,7 @@ def analysis():
                     result["filename"] = filename
 
                     flash(
-                        "CSV analysis completed successfully.",
+                        "File analysis completed successfully.",
                         "success"
                     )
 
@@ -1503,7 +1699,7 @@ def analysis():
                     )
 
                     app.logger.warning(
-                        "CSV analysis failed: %s",
+                        "File analysis failed: %s",
                         error
                     )
 
@@ -1514,7 +1710,7 @@ def analysis():
                     result = None
 
                     app.logger.exception(
-                        "Unexpected CSV analysis error"
+                        "Unexpected file analysis error"
                     )
 
                     flash(
@@ -1533,7 +1729,8 @@ def analysis():
         "analysis.html",
         runs=runs,
         result=result,
-        model_ready=MODEL_PATH.is_file()
+        model_ready=MODEL_PATH.is_file(),
+        model_alerts_enabled=MODEL_ALERTS_ENABLED
     )
 
 
@@ -1593,6 +1790,7 @@ def monitor():
     interfaces = get_capture_interfaces()
     default_interface = get_default_capture_interface()
     capture_backend_error = get_capture_backend_error()
+    decision_policy = load_live_detection_model()[3]
     if capture_backend_error and not state["running"]:
         state["message"] = capture_backend_error
 
@@ -1602,7 +1800,10 @@ def monitor():
         scapy_available=SCAPY_AVAILABLE,
         interfaces=interfaces,
         default_interface=default_interface,
-        capture_backend_error=capture_backend_error
+        capture_backend_error=capture_backend_error,
+        model_alerts_enabled=MODEL_ALERTS_ENABLED,
+        review_score_threshold=decision_policy["review_score_threshold"],
+        higher_score_threshold=decision_policy["higher_score_threshold"]
     )
 
 
@@ -1689,6 +1890,8 @@ def start_monitor():
     state["flows_analyzed"] = 0
     state["benign_predictions"] = 0
     state["attack_predictions"] = 0
+    state["higher_score_predictions"] = 0
+    state["inference_queue_dropped"] = 0
     state["alerts_created"] = 0
     state["inference_errors"] = 0
     state["model_features"] = 0

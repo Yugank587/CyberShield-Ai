@@ -17,12 +17,16 @@ from ml import train_model
 
 class ModelTests(unittest.TestCase):
     def test_saved_model_accepts_the_declared_feature_schema(self):
-        model, feature_columns, target_mapping = (
-            app_module.load_detection_model()
+        model, feature_columns, target_mapping, decision_policy = (
+            app_module.load_detection_bundle()
         )
         self.assertEqual(len(feature_columns), 77)
         self.assertEqual(len(set(feature_columns)), 77)
         self.assertTrue(target_mapping)
+        self.assertLess(
+            decision_policy["review_score_threshold"],
+            decision_policy["higher_score_threshold"]
+        )
 
         row = pd.DataFrame(
             [[0.0] * len(feature_columns)],
@@ -46,9 +50,33 @@ class ModelTests(unittest.TestCase):
         )
 
         self.assertEqual(model_data["evaluation"], report)
+        self.assertIn("decision_policy", report)
+        self.assertEqual(model_data["decision_policy"], report["decision_policy"])
+        self.assertEqual(
+            model_data.get(
+                "decision_policy",
+                model_data["evaluation"]["decision_policy"]
+            ),
+            report["decision_policy"]
+        )
         self.assertIn("detection_limitation_note", report)
         self.assertIn("macro_f1_note", report)
         self.assertEqual(model_data["model_classes"], report["model_classes"])
+        self.assertIn("source_file_holdout", report)
+        self.assertIn("attack_detection_metrics", report)
+        self.assertEqual(
+            report["source_file_holdout"]["unseen_labels"],
+            report["unseen_holdout_labels"]
+        )
+        self.assertEqual(
+            report["source_file_holdout"]["status"],
+            "development_challenge_not_blind"
+        )
+        self.assertIn("blind final test", report["validation_caveat"])
+        self.assertIn(
+            report["model_selection"]["selected_candidate"],
+            report["model_selection"]["candidate_macro_f1"]
+        )
         self.assertTrue(
             set(report["unseen_holdout_labels"]).issubset(
                 set(model_data["model_classes"])
@@ -127,12 +155,12 @@ class ModelTests(unittest.TestCase):
             model_dir = root / "models"
             data_dir.mkdir()
             pd.DataFrame({
-                "Flow Duration": [1, 2, 3, 4],
-                "Label": ["BENIGN", "BENIGN", "DDoS", "DDoS"]
+                "Flow Duration": list(range(1, 21)),
+                "Label": ["BENIGN"] * 10 + ["DDoS"] * 10
             }).to_csv(data_dir / "training.csv", index=False)
             pd.DataFrame({
-                "Flow Duration": [5, 6, 7, 8],
-                "Label": ["BENIGN", "BENIGN", "UNSEEN", "UNSEEN"]
+                "Flow Duration": list(range(21, 41)),
+                "Label": ["BENIGN"] * 10 + ["UNSEEN"] * 10
             }).to_csv(data_dir / "holdout.csv", index=False)
 
             model_path = model_dir / "model.joblib"
@@ -159,8 +187,46 @@ class ModelTests(unittest.TestCase):
 
         self.assertIn("UNSEEN", saved_model["model_classes"])
         self.assertIn("UNSEEN", report["unseen_holdout_labels"])
-        self.assertEqual(report["final_model_training_records"], 8)
+        self.assertEqual(report["final_model_training_records"], 40)
         self.assertEqual(saved_model["evaluation"], report)
+
+    def test_stratified_holdout_keeps_duplicates_together_and_classes_covered(self):
+        from ml.train_model import make_stratified_holdout
+
+        data = pd.DataFrame({
+            "Flow Duration": (
+                list(range(10))
+                + [0]
+                + list(range(100, 110))
+                + [0]
+            ),
+            "Target": (
+                ["BENIGN"] * 11
+                + ["DDoS"] * 10
+                + ["ATTACK"]  # Conflicting label for feature value 0.
+            )
+        })
+
+        X_train, y_train, X_test, y_test, split_info = (
+            make_stratified_holdout(
+                data,
+                ["Flow Duration"],
+                fold=1,
+                n_splits=5
+            )
+        )
+
+        self.assertEqual(
+            split_info["ambiguous_feature_groups_removed"],
+            1
+        )
+        self.assertEqual(set(y_train), {"BENIGN", "DDoS"})
+        self.assertEqual(set(y_test), {"BENIGN", "DDoS"})
+        self.assertTrue(
+            set(X_train["Flow Duration"]).isdisjoint(
+                set(X_test["Flow Duration"])
+            )
+        )
 
 
 if __name__ == "__main__":

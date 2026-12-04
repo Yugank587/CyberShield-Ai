@@ -10,6 +10,8 @@
     display: flex;
     flex-direction: column;
     gap: 22px;
+    max-width: 1440px;
+    margin: 0 auto;
     color: #eaf1ff;
 }
 
@@ -19,23 +21,24 @@
 
 .reports-page .eyebrow {
     color: #60a5fa;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.6px;
+    letter-spacing: 1.35px;
     margin: 0 0 8px;
+    text-transform: uppercase;
 }
 
 .reports-page .muted {
-    color: #94a3b8;
-    font-size: 12px;
+    color: #9aabc1;
+    font-size: 13px;
     line-height: 1.6;
 }
 
 .reports-page .panel {
-    background: #111d33;
-    border: 1px solid #253653;
-    border-radius: 14px;
-    padding: 22px;
+    background: linear-gradient(145deg, #111d30, #0e192a);
+    border: 1px solid #293b55;
+    border-radius: 12px;
+    padding: 24px;
 }
 
 .reports-page .page-heading {
@@ -47,8 +50,9 @@
 }
 
 .reports-page h1 {
-    font-size: 28px;
-    margin: 0 0 8px;
+    font-size: clamp(26px, 3vw, 34px);
+    letter-spacing: -.65px;
+    margin: 0 0 9px;
 }
 
 .reports-page h2 {
@@ -65,23 +69,32 @@
 }
 
 .reports-page .stat-card {
-    padding: 19px;
-    background: #111d33;
-    border: 1px solid #253653;
-    border-radius: 12px;
+    padding: 19px 20px;
+    background: linear-gradient(145deg, #121f33, #0e192b);
+    border: 1px solid #293b55;
+    border-radius: 11px;
 }
 
 .reports-page .stat-label {
-    color: #94a3b8;
-    font-size: 11px;
+    color: #9aabc1;
+    font-size: 12px;
+    font-weight: 680;
 }
 
 .reports-page .stat-value {
-    margin-top: 13px;
+    margin-top: 11px;
     color: #f1f5f9;
-    font-size: 27px;
-    font-weight: 800;
+    font-size: 28px;
+    font-weight: 760;
+    letter-spacing: -.45px;
     overflow-wrap: anywhere;
+}
+
+.reports-page .stat-caption {
+    margin-top: 6px;
+    color: #71839b;
+    font-size: 10px;
+    line-height: 1.45;
 }
 
 .reports-page .stat-card.threat .stat-value {
@@ -113,8 +126,8 @@
 .reports-page .report-table th {
     text-align: left;
     padding: 14px 12px;
-    color: #94a3b8;
-    font-size: 10px;
+    color: #9aabc1;
+    font-size: 11px;
     font-weight: 750;
     letter-spacing: .7px;
     text-transform: uppercase;
@@ -125,7 +138,7 @@
     padding: 16px 12px;
     border-bottom: 1px solid rgba(43,64,95,.6);
     color: #dbeafe;
-    font-size: 11px;
+    font-size: 12px;
     vertical-align: middle;
 }
 
@@ -159,7 +172,7 @@
 .reports-page .dataset-name strong {
     display: block;
     color: #f1f5f9;
-    font-size: 11px;
+    font-size: 12px;
     max-width: 260px;
     overflow-wrap: anywhere;
     line-height: 1.5;
@@ -168,7 +181,7 @@
 .reports-page .dataset-name small {
     display: block;
     color: #8194b1;
-    font-size: 9px;
+    font-size: 10px;
     margin-top: 4px;
 }
 
@@ -228,10 +241,10 @@
 }
 
 .reports-page .insight-card {
-    padding: 19px;
-    background: #172640;
-    border: 1px solid #2b405f;
-    border-radius: 11px;
+    padding: 20px;
+    background: rgba(7,17,31,.30);
+    border: 1px solid rgba(148,163,184,.15);
+    border-radius: 10px;
 }
 
 .reports-page .insight-card h3 {
@@ -261,17 +274,20 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 11px 16px;
+    min-height: 42px;
+    padding: 0 16px;
     border-radius: 8px;
-    background: #2563eb;
+    border: 1px solid #3974d4;
+    background: #2563b9;
     color: white;
     text-decoration: none;
-    font-size: 11px;
-    font-weight: 750;
+    font-size: 12px;
+    font-weight: 740;
 }
 
 .reports-page .primary-link:hover {
-    background: #3b82f6;
+    border-color: #5791eb;
+    background: #2e73ce;
 }
 
 @media(max-width:850px) {
@@ -282,7 +298,7 @@
 
 @media(max-width:600px) {
     .reports-page .panel {
-        padding: 16px;
+        padding: 18px;
     }
 
     .reports-page .insight-grid {
@@ -290,7 +306,7 @@
     }
 
     .reports-page h1 {
-        font-size: 23px;
+        font-size: 26px;
     }
 
     .reports-page .stat-card {
@@ -298,7 +314,7 @@
     }
 
     .reports-page .stat-value {
-        font-size: 22px;
+        font-size: 23px;
     }
 }
 </style>
@@ -311,13 +327,12 @@
     <section class="page-heading">
 
         <div>
-            <p class="eyebrow">SECURITY OPERATIONS CENTER / REPORTING</p>
+            <p class="eyebrow">Security operations / reporting</p>
 
-            <h1>Security Reports</h1>
+            <h1>Analysis reports</h1>
 
             <p class="muted">
-                Review historical network traffic analyses,
-                threat detection statistics, and scan results.
+                Review saved flow-analysis runs and their model-generated screening candidates.
             </p>
         </div>
 
@@ -325,7 +340,7 @@
             href="{{ url_for('analysis') }}"
             class="primary-link"
         >
-            + New Analysis
+            + New analysis
         </a>
 
     </section>
@@ -342,7 +357,7 @@
         {% set total_threats.value = total_threats.value + (run.threats_detected or 0) %}
     {% endfor %}
 
-    {% set total_benign = total_records.value - total_threats.value %}
+    {% set total_below_threshold = total_records.value - total_threats.value %}
 
     {% set overall_rate = (
         total_threats.value / total_records.value * 100
@@ -355,44 +370,52 @@
 
         <div class="stat-card scans">
 
-            <div class="stat-label">Total Scans</div>
+            <div class="stat-label">Analysis runs</div>
 
             <div class="stat-value">
                 {{ total_scans }}
             </div>
+
+            <div class="stat-caption">Saved dataset analyses</div>
 
         </div>
 
 
         <div class="stat-card">
 
-            <div class="stat-label">Total Records Analyzed</div>
+            <div class="stat-label">Records analyzed</div>
 
             <div class="stat-value">
                 {{ "{:,}".format(total_records.value) }}
             </div>
+
+            <div class="stat-caption">Cumulative across saved runs</div>
 
         </div>
 
 
         <div class="stat-card threat">
 
-            <div class="stat-label">Threats Detected</div>
+            <div class="stat-label">Review candidates</div>
 
             <div class="stat-value">
                 {{ "{:,}".format(total_threats.value) }}
             </div>
+
+            <div class="stat-caption">Provisional raw-score screening; manual review required</div>
 
         </div>
 
 
         <div class="stat-card benign">
 
-            <div class="stat-label">Benign Records</div>
+            <div class="stat-label">Below review threshold</div>
 
             <div class="stat-value">
-                {{ "{:,}".format(total_benign) }}
+                {{ "{:,}".format(total_below_threshold) }}
             </div>
+
+            <div class="stat-caption">Not a verified benign classification</div>
 
         </div>
 
@@ -407,7 +430,7 @@
 
             <div>
                 <p class="eyebrow">ANALYSIS ARCHIVE</p>
-                <h2>Dataset Scan History</h2>
+                <h2>Analysis history</h2>
             </div>
 
             <span class="muted">
@@ -428,8 +451,8 @@
                         <tr>
                             <th>Dataset</th>
                             <th>Total Records</th>
-                            <th>Threats</th>
-                            <th>Threat Rate</th>
+                            <th>Review candidates</th>
+                            <th>Candidate rate</th>
                             <th>Date</th>
                             <th>Status</th>
                         </tr>
@@ -575,7 +598,7 @@
 
             <div>
                 <p class="eyebrow">PERFORMANCE OVERVIEW</p>
-                <h2>Detection Summary</h2>
+                <h2>Classification summary</h2>
             </div>
 
         </div>
@@ -585,7 +608,7 @@
 
             <div class="insight-card">
 
-                <h3>Overall Threat Detection Rate</h3>
+                <h3>Attack-classification rate</h3>
 
                 <div style="font-size:27px;font-weight:800;color:#fb7185;margin-bottom:12px;">
                     {{ "%.2f"|format(overall_rate) }}%
@@ -600,8 +623,7 @@
                 </div>
 
                 <p style="margin-top:12px;">
-                    Percentage of analyzed records classified
-                    as attacks across all saved scans.
+                    Share of records classified into an attack category across saved runs.
                 </p>
 
             </div>
@@ -609,7 +631,7 @@
 
             <div class="insight-card">
 
-                <h3>Analysis Coverage</h3>
+                <h3>Analysis coverage</h3>
 
                 <div style="font-size:27px;font-weight:800;color:#60a5fa;margin-bottom:12px;">
                     {{ "{:,}".format(total_records.value) }}
@@ -631,9 +653,9 @@
         </div>
 
         <p class="muted" style="margin:18px 0 0;">
-            Reports summarize binary machine-learning
-            classifications. They do not represent unique
-            security incidents or independently verified attacks.
+            Reports summarize multiclass model classifications. Totals are cumulative,
+            repeated uploads count as separate runs, and classifications are not
+            independently verified incidents.
         </p>
 
     </section>

@@ -12,6 +12,8 @@
 
 .monitor-page {
     color: #eaf1ff;
+    max-width: 1440px;
+    margin: 0 auto;
 }
 
 .monitor-page * {
@@ -24,30 +26,32 @@
     justify-content: space-between;
     gap: 20px;
     flex-wrap: wrap;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
 }
 
 .monitor-eyebrow {
-    margin: 0 0 8px;
+    margin: 0 0 9px;
     color: #60a5fa;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
-    letter-spacing: 1.7px;
+    letter-spacing: 1.35px;
+    text-transform: uppercase;
 }
 
 .monitor-heading h1 {
-    margin: 0 0 8px;
+    margin: 0 0 9px;
     color: #f8fafc;
-    font-size: 30px;
-    font-weight: 850;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 750;
+    letter-spacing: -.65px;
 }
 
 .monitor-heading p {
-    max-width: 720px;
+    max-width: 760px;
     margin: 0;
     color: #94a3b8;
-    font-size: 12px;
-    line-height: 1.7;
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 .monitor-status-pill {
@@ -57,10 +61,11 @@
     padding: 9px 14px;
     border: 1px solid #334766;
     border-radius: 999px;
-    background: #111d33;
+    background: rgba(17, 29, 51, .82);
     color: #a9bad2;
     font-size: 11px;
     font-weight: 750;
+    white-space: nowrap;
 }
 
 .monitor-status-dot {
@@ -84,6 +89,11 @@
     background: #64748b;
 }
 
+.monitor-status-pill.stopped {
+    border-color: #334766;
+    color: #a9bad2;
+}
+
 /* CONTROL PANEL */
 
 .monitor-control {
@@ -92,23 +102,26 @@
     justify-content: space-between;
     gap: 18px;
     flex-wrap: wrap;
-    padding: 20px;
+    padding: 22px;
     margin-bottom: 18px;
-    background: #111d33;
-    border: 1px solid #253653;
-    border-radius: 14px;
+    background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, .12), transparent 38%),
+        linear-gradient(145deg, #111d30, #0e192a);
+    border: 1px solid #293b55;
+    border-radius: 12px;
 }
 
 .monitor-control-copy h2 {
-    margin: 0 0 6px;
+    margin: 0 0 7px;
     color: #f1f5f9;
-    font-size: 16px;
+    font-size: 18px;
 }
 
 .monitor-control-copy p {
     margin: 0;
-    color: #8194b1;
-    font-size: 11px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 .monitor-buttons {
@@ -118,12 +131,12 @@
 }
 
 .monitor-btn {
-    min-width: 125px;
+    min-width: 135px;
     padding: 11px 18px;
     border: 1px solid transparent;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 800;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 760;
     cursor: pointer;
     transition: .2s ease;
 }
@@ -154,6 +167,12 @@
     cursor: not-allowed;
 }
 
+.monitor-btn:focus-visible,
+.monitor-interface-select:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
+
 /* STATS */
 
 .monitor-stats {
@@ -164,36 +183,39 @@
 }
 
 .monitor-stat {
-    padding: 19px;
-    background: #111d33;
-    border: 1px solid #253653;
+    min-width: 0;
+    padding: 20px;
+    background: linear-gradient(145deg, #111d30, #0e192a);
+    border: 1px solid #293b55;
     border-radius: 12px;
 }
 
 .monitor-stat-label {
-    color: #8194b1;
+    color: #94a3b8;
     font-size: 10px;
-    font-weight: 750;
-    letter-spacing: .7px;
+    font-weight: 760;
+    letter-spacing: .85px;
     text-transform: uppercase;
 }
 
 .monitor-stat-value {
-    margin-top: 11px;
+    margin-top: 12px;
     color: #f8fafc;
-    font-size: 25px;
-    font-weight: 850;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+    line-height: 1.1;
 }
 
 .monitor-interface-select {
     width: 100%;
     margin-top: 11px;
-    padding: 8px 10px;
-    border: 1px solid #334766;
-    border-radius: 7px;
+    padding: 9px 10px;
+    border: 1px solid #405875;
+    border-radius: 8px;
     background: #0b1425;
     color: #f8fafc;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .monitor-interface-select:disabled {
@@ -202,8 +224,9 @@
 
 .monitor-stat-sub {
     margin-top: 5px;
-    color: #64748b;
-    font-size: 9px;
+    color: #8194b1;
+    font-size: 10px;
+    line-height: 1.45;
 }
 
 /* PANELS */
@@ -216,22 +239,22 @@
 
 .monitor-panel {
     min-width: 0;
-    padding: 21px;
-    background: #111d33;
-    border: 1px solid #253653;
-    border-radius: 14px;
+    padding: 22px;
+    background: linear-gradient(145deg, #111d30, #0e192a);
+    border: 1px solid #293b55;
+    border-radius: 12px;
 }
 
 .monitor-panel h2 {
-    margin: 0 0 7px;
+    margin: 0 0 8px;
     color: #f1f5f9;
-    font-size: 15px;
+    font-size: 18px;
 }
 
 .monitor-panel-description {
     margin: 0 0 17px;
-    color: #8194b1;
-    font-size: 10px;
+    color: #94a3b8;
+    font-size: 12px;
     line-height: 1.6;
 }
 
@@ -241,7 +264,7 @@
     border-radius: 9px;
     background: rgba(37, 99, 235, .06);
     color: #a9caff;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
 }
 
@@ -367,10 +390,10 @@
 
 .monitor-diagnostics {
     margin-bottom: 18px;
-    padding: 21px;
-    background: #111d33;
-    border: 1px solid #253653;
-    border-radius: 14px;
+    padding: 22px;
+    background: linear-gradient(145deg, #111d30, #0e192a);
+    border: 1px solid #293b55;
+    border-radius: 12px;
 }
 
 .monitor-diagnostics-header {
@@ -384,13 +407,15 @@
 .monitor-diagnostics-header h2 {
     margin: 0;
     color: #f1f5f9;
-    font-size: 15px;
+    font-size: 18px;
 }
 
 .monitor-diagnostics-header p {
-    margin: 4px 0 0;
-    color: #8194b1;
-    font-size: 10px;
+    max-width: 850px;
+    margin: 6px 0 0;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 .monitor-diagnostics-grid {
@@ -402,8 +427,8 @@
 .monitor-diagnostic-card {
     min-width: 0;
     padding: 14px;
-    background: #0d172b;
-    border: 1px solid #253653;
+    background: rgba(7, 17, 31, .45);
+    border: 1px solid #293b55;
     border-radius: 10px;
 }
 
@@ -418,8 +443,9 @@
 .monitor-diagnostic-value {
     margin-top: 8px;
     color: #f8fafc;
-    font-size: 20px;
-    font-weight: 850;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.35px;
     overflow-wrap: anywhere;
 }
 
@@ -433,9 +459,21 @@
 
 .monitor-diagnostic-sub {
     margin-top: 4px;
-    color: #64748b;
-    font-size: 9px;
+    color: #8194b1;
+    font-size: 10px;
     line-height: 1.4;
+}
+
+.monitor-last-prediction {
+    margin-top: 14px;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.monitor-last-prediction strong {
+    color: #dbeafe;
+    font-weight: 700;
 }
 
 .monitor-error {
@@ -446,7 +484,7 @@
     border-radius: 8px;
     background: rgba(239, 68, 68, .08);
     color: #fca5a5;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.6;
 }
 
@@ -510,20 +548,24 @@
     <div class="monitor-heading">
 
         <div>
-            <p class="monitor-eyebrow">REAL-TIME SECURITY</p>
+            <p class="monitor-eyebrow">SECURITY OPERATIONS / NETWORK SENSOR</p>
 
-            <h1>Live Monitor</h1>
+            <h1>Live monitor</h1>
 
             <p>
-                Monitor the CyberShield AI network sensor from one place.
-                Phase 3 connects live packet capture to bidirectional flow
-                aggregation and the existing CyberShield AI model.
+                Review packet capture, flow processing, and model output in real time.
+                Attack classifications are investigation leads, not confirmed incidents.
             </p>
         </div>
 
-        <div id="statusPill" class="monitor-status-pill stopped">
+        <div
+            id="statusPill"
+            class="monitor-status-pill {{ 'running' if monitor.running else 'stopped' }}"
+            role="status"
+            aria-live="polite"
+        >
             <span class="monitor-status-dot"></span>
-            <span id="statusText">STOPPED</span>
+            <span id="statusText">{{ "CAPTURING" if monitor.running else "IDLE" }}</span>
         </div>
 
     </div>
@@ -535,7 +577,7 @@
 
         <div class="monitor-control-copy">
 
-            <h2>Monitor Control</h2>
+            <h2>Capture control</h2>
 
             <p id="controlMessage">
                 {{ monitor.message }}
@@ -550,17 +592,18 @@
                 type="button"
                 id="startButton"
                 class="monitor-btn start"
+                {% if monitor.running %}disabled{% endif %}
             >
-                Start Monitor
+                Start capture
             </button>
 
             <button
                 type="button"
                 id="stopButton"
                 class="monitor-btn stop"
-                disabled
+                {% if not monitor.running %}disabled{% endif %}
             >
-                Stop Monitor
+                Stop capture
             </button>
 
         </div>
@@ -615,7 +658,7 @@
         <div class="monitor-stat">
 
             <div class="monitor-stat-label">
-                Threat Events
+                Review candidates
             </div>
 
             <div
@@ -626,7 +669,7 @@
             </div>
 
             <div class="monitor-stat-sub">
-                Non-BENIGN predictions (not confirmed incidents)
+                Raw attack-score screening; verify before action
             </div>
 
         </div>
@@ -641,6 +684,7 @@
             <select
                 class="monitor-interface-select"
                 id="interfaceSelect"
+                aria-label="Network interface"
                 {% if monitor.running or not interfaces %}disabled{% endif %}
             >
                 {% if interfaces %}
@@ -675,13 +719,17 @@
             <div>
 
                 <h2>
-                    ML Inference Diagnostics
+                    Flow and model diagnostics
                 </h2>
 
                 <p>
                     Shows whether live flows are reaching the existing
                     CyberShield model. Prediction scores are uncalibrated and
                     live flow features are experimental approximations.
+                    Review begins at {{ "%.0f"|format(review_score_threshold * 100) }}%
+                    aggregate attack score; higher-score alerts begin at
+                    {{ "%.0f"|format(higher_score_threshold * 100) }}%.
+                    These thresholds are provisional, not calibrated probabilities.
                 </p>
 
             </div>
@@ -734,7 +782,7 @@
             <div class="monitor-diagnostic-card">
 
                 <div class="monitor-diagnostic-label">
-                    BENIGN
+                    Below threshold
                 </div>
 
                 <div
@@ -745,7 +793,7 @@
                 </div>
 
                 <div class="monitor-diagnostic-sub">
-                    Normal predictions
+                    Not flagged by the screening policy
                 </div>
 
             </div>
@@ -754,7 +802,7 @@
             <div class="monitor-diagnostic-card">
 
                 <div class="monitor-diagnostic-label">
-                    ATTACK
+                    Review candidates
                 </div>
 
                 <div
@@ -765,7 +813,65 @@
                 </div>
 
                 <div class="monitor-diagnostic-sub">
-                    Attack predictions
+                    Raw score above screening threshold
+                </div>
+
+            </div>
+
+            <div class="monitor-diagnostic-card">
+
+                <div class="monitor-diagnostic-label">
+                    Higher-score candidates
+                </div>
+
+                <div
+                    class="monitor-diagnostic-value warn"
+                    id="higherScorePredictions"
+                >
+                    0
+                </div>
+
+                <div class="monitor-diagnostic-sub">
+                    Persistent alerts
+                    {{ "enabled" if model_alerts_enabled else "disabled pending validation" }}
+                </div>
+
+            </div>
+
+            <div class="monitor-diagnostic-card">
+
+                <div class="monitor-diagnostic-label">
+                    Inference backlog
+                </div>
+
+                <div
+                    class="monitor-diagnostic-value"
+                    id="inferenceQueuePending"
+                >
+                    0
+                </div>
+
+                <div class="monitor-diagnostic-sub">
+                    Queued or currently processing
+                </div>
+
+            </div>
+
+            <div class="monitor-diagnostic-card">
+
+                <div class="monitor-diagnostic-label">
+                    Dropped inference jobs
+                </div>
+
+                <div
+                    class="monitor-diagnostic-value warn"
+                    id="inferenceQueueDropped"
+                >
+                    0
+                </div>
+
+                <div class="monitor-diagnostic-sub">
+                    Queue full; inspect processing capacity
                 </div>
 
             </div>
@@ -813,25 +919,11 @@
         </div>
 
 
-        <div
-            style="
-                margin-top:12px;
-                color:#8194b1;
-                font-size:10px;
-                line-height:1.6;
-            "
-        >
-            Last prediction:
-
-            <span
-                id="lastPrediction"
-                style="
-                    color:#dbeafe;
-                    font-weight:700;
-                "
-            >
+        <div class="monitor-last-prediction">
+            Most recent model output:
+            <strong id="lastPrediction">
                 Not analyzed yet
-            </span>
+            </strong>
 
         </div>
 
@@ -857,8 +949,7 @@
             </h2>
 
             <p class="monitor-panel-description">
-                Recent packets captured by the live monitoring engine
-                will appear here.
+                Recent packets observed by the live capture engine.
             </p>
 
             <div
@@ -880,7 +971,7 @@
             </h2>
 
             <p class="monitor-panel-description">
-                Current live packet-capture and ML inference state.
+                Current capture configuration and inference state.
             </p>
 
 
@@ -938,7 +1029,19 @@
                     </span>
 
                     <span class="monitor-info-value">
-                        Active
+                        On mature flows
+                    </span>
+
+                </div>
+
+                <div class="monitor-info-row">
+
+                    <span class="monitor-info-label">
+                        Persistent model alerts
+                    </span>
+
+                    <span class="monitor-info-value">
+                        {{ "Enabled" if model_alerts_enabled else "Disabled pending validation" }}
                     </span>
 
                 </div>
@@ -949,11 +1052,11 @@
             <div class="monitor-phase">
 
                 <div class="monitor-phase-title">
-                    Phase 3 — Flow + ML Detection
+                    Live flow processing
                 </div>
 
                 <p>
-                    Scapy captures live packets through Npcap, aggregates
+                    Scapy captures live packets through the selected adapter, aggregates
                     TCP/UDP traffic into bidirectional flows, and periodically
                     sends mature flow features to the existing CyberShield AI
                     model. The diagnostic counters above show whether
@@ -1151,20 +1254,20 @@ function updateMonitorUI(monitor) {
 
     statusText.textContent =
         running
-            ? "RUNNING"
-            : "STOPPED";
+            ? "CAPTURING"
+            : "IDLE";
 
 
     /* BUTTONS */
 
     startButton.disabled =
-        running;
+        running || !interfaceSelect.value;
 
     stopButton.disabled =
         !running;
 
     interfaceSelect.disabled =
-        running || interfaceSelect.options.length === 0;
+        running || !interfaceSelect.value;
 
 
     /* CONTROL MESSAGE */
@@ -1254,6 +1357,27 @@ function updateMonitorUI(monitor) {
     ).textContent =
         Number(
             monitor.attack_predictions || 0
+        ).toLocaleString("en-IN");
+
+    document.getElementById(
+        "higherScorePredictions"
+    ).textContent =
+        Number(
+            monitor.higher_score_predictions || 0
+        ).toLocaleString("en-IN");
+
+    document.getElementById(
+        "inferenceQueuePending"
+    ).textContent =
+        Number(
+            monitor.inference_queue_pending || 0
+        ).toLocaleString("en-IN");
+
+    document.getElementById(
+        "inferenceQueueDropped"
+    ).textContent =
+        Number(
+            monitor.inference_queue_dropped || 0
         ).toLocaleString("en-IN");
 
 
