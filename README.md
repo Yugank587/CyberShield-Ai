@@ -6,16 +6,16 @@ CyberShield AI is a web-based cybersecurity platform developed as a **BCA Final-
 
 ## 🚀 Key Features
 
-- 🔐 User registration, login and secure authentication
-- 🤖 AI/ML-based network threat detection
-- 📊 CSV, TSV, JSON/JSONL, Excel, Parquet, and structured-log flow analysis
-- 🌐 Live network packet monitoring using Scapy
-- 🚨 Automated security alerts
-- ⚠️ Threat severity and risk assessment
-- 📈 Security dashboard and analytics
-- 📄 Security reports
-- 🗄️ SQLite database for users, analyses and alerts
-- 🛡️ CSRF protection and password hashing
+- 🔐 User registration, login, and secure authentication with interactive password strength checks
+- 🎨 Light mode (default) and Obsidian Dark mode with persistent theme toggle
+- 🧭 Collapsible SOC workspace sidebar, responsive mobile drawer, and `Ctrl+K` command palette
+- 🤖 AI/ML-based network threat detection across 77 CIC-IDS2017 flow features
+- 📊 Drag-and-drop CSV, TSV, JSON/JSONL, Excel, Parquet, and structured-log flow analysis with interactive charts, sortable candidate tables, and CSV export
+- 🌐 Live network packet monitoring using Scapy with a real-time Canvas packet-rate sparkline, protocol filtering, and pause/resume stream controls
+- 🚨 Structured alert triage with quick-filter tabs and a slide-over drawer displaying parsed representative flow samples
+- 📈 Executive security dashboard and printable/exportable analysis reports with run trend visualizations
+- 🗄️ SQLite database for users, analyses, and alerts
+- 🛡️ CSRF protection, baseline security headers, and salted password hashing
 
 ## 🧠 Machine learning and evaluation
 
@@ -128,7 +128,19 @@ CyberShield-AI/
 │   ├── cybershield_model.joblib
 │   └── model_evaluation.json
 ├── templates/
+│   ├── base.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   ├── analysis.html
+│   ├── alerts.html
+│   ├── reports.html
+│   └── monitor.html
 ├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── app.js
 ├── datasets/
 └── README.md
 ```
@@ -222,5 +234,4 @@ GitHub Copilot was used as an AI coding assistant during development. Copilot is
 - Advanced network analytics
 - Audit logging
 - User profile and system settings
-- Dark/Light theme
-- Advanced security reports
+- Scheduled report exports and notifications

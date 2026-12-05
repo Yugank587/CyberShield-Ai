@@ -1,981 +1,10 @@
 {% extends "base.html" %}
 
 {% block title %}Security Alerts | CyberShield AI{% endblock %}
+{% block page_name %}Alerts{% endblock %}
 
 {% block content %}
-
-<style>
-
-/* =========================================================
-   CYBERSHIELD AI — SECURITY ALERTS
-   Focused alert investigation interface
-========================================================= */
-
-.alerts-page {
-    --panel: #0d1a2d;
-    --panel-soft: #0a1628;
-    --border: #223653;
-    --border-soft: rgba(148, 163, 184, 0.10);
-
-    --text: #f1f5f9;
-    --muted: #8fa3bf;
-    --muted-2: #657b99;
-
-    --blue: #3b82f6;
-    --blue-soft: rgba(59, 130, 246, 0.10);
-
-    --green: #22c55e;
-    --green-soft: rgba(34, 197, 94, 0.08);
-
-    --yellow: #f59e0b;
-    --yellow-soft: rgba(245, 158, 11, 0.08);
-
-    --orange: #f97316;
-    --orange-soft: rgba(249, 115, 22, 0.08);
-
-    --red: #ef4444;
-    --red-soft: rgba(239, 68, 68, 0.08);
-
-    width: 100%;
-    max-width: 1440px;
-    margin: 0 auto;
-    color: var(--text);
-
-    display: flex;
-    flex-direction: column;
-
-    gap: 22px;
-
-    font-size: 14px;
-}
-
-
-/* =========================================================
-   PAGE HEADER
-========================================================= */
-
-.alerts-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-
-    gap: 20px;
-    padding-top: 2px;
-}
-
-.alerts-header-left {
-    min-width: 0;
-}
-
-.alerts-eyebrow {
-    margin: 0 0 8px;
-
-    color: #60a5fa;
-
-    font-size: 12px;
-    font-weight: 800;
-
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
-.alerts-title {
-    margin: 0;
-
-    color: #f8fafc;
-
-    font-size: clamp(26px, 3vw, 34px);
-    line-height: 1.2;
-
-    font-weight: 750;
-
-    letter-spacing: -0.4px;
-}
-
-.alerts-subtitle {
-    margin: 9px 0 0;
-
-    max-width: 700px;
-
-    color: var(--muted);
-
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-
-/* =========================================================
-   ACTIVE STATUS
-========================================================= */
-
-.alerts-status {
-    display: inline-flex;
-    align-items: center;
-
-    gap: 9px;
-
-    padding: 8px 12px;
-
-    border: 1px solid rgba(148, 163, 184, 0.18);
-
-    border-radius: 999px;
-
-    background: rgba(148, 163, 184, 0.07);
-
-    color: #c4d0df;
-
-    font-size: 10px;
-    font-weight: 800;
-
-    letter-spacing: 0.35px;
-
-    white-space: nowrap;
-}
-
-.status-dot {
-    width: 7px;
-    height: 7px;
-
-    border-radius: 50%;
-
-    background: #91a3ba;
-}
-
-.alerts-status.has-open {
-    border-color: rgba(245, 158, 11, .23);
-    background: rgba(245, 158, 11, .07);
-    color: #fcd34d;
-}
-
-.alerts-status.has-open .status-dot {
-    background: #f59e0b;
-}
-
-.alerts-status.queue-clear {
-    border-color: rgba(34, 197, 94, .22);
-    background: rgba(34, 197, 94, .07);
-    color: #86efac;
-}
-
-.alerts-status.queue-clear .status-dot {
-    background: #22c55e;
-}
-
-.alert-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 13px;
-}
-
-.alert-summary-card {
-    min-width: 0;
-    padding: 16px 18px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: linear-gradient(145deg, #111f33, #0d192b);
-}
-
-.alert-summary-label {
-    color: #9aabc1;
-    font-size: 11px;
-    font-weight: 680;
-}
-
-.alert-summary-value {
-    margin-top: 9px;
-    color: #f1f5f9;
-    font-size: 25px;
-    font-weight: 760;
-    letter-spacing: -.4px;
-    line-height: 1.1;
-}
-
-.alert-summary-card.open .alert-summary-value {
-    color: #fcd34d;
-}
-
-.alert-summary-card.critical .alert-summary-value {
-    color: #fda4af;
-}
-
-.alert-summary-card.resolved .alert-summary-value {
-    color: #86efac;
-}
-
-
-/* =========================================================
-   MAIN ALERT PANEL
-========================================================= */
-
-.alert-panel {
-    overflow: hidden;
-
-    border: 1px solid #293b55;
-
-    border-radius: 12px;
-
-    background: linear-gradient(145deg, #111d30, #0e192a);
-}
-
-
-/* =========================================================
-   PANEL HEADER
-========================================================= */
-
-.alert-panel-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 15px;
-
-    padding: 18px 20px;
-
-    border-bottom: 1px solid var(--border-soft);
-}
-
-.panel-title-group {
-    min-width: 0;
-}
-
-.panel-title {
-    margin: 0;
-
-    color: #f4f7fb;
-
-    font-size: 18px;
-    line-height: 1.3;
-
-    font-weight: 750;
-}
-
-.panel-description {
-    margin: 5px 0 0;
-
-    color: var(--muted-2);
-
-    font-size: 12px;
-    line-height: 1.5;
-}
-
-.alert-count {
-    color: #8ca1bd;
-
-    font-size: 11px;
-
-    font-weight: 750;
-
-    white-space: nowrap;
-}
-
-
-/* =========================================================
-   FILTER BAR
-========================================================= */
-
-.filter-bar {
-    display: flex;
-    align-items: center;
-
-    gap: 10px;
-
-    padding: 14px 20px;
-
-    border-bottom: 1px solid var(--border-soft);
-
-    background: rgba(7, 17, 31, 0.34);
-}
-
-.search-box {
-    position: relative;
-
-    flex: 1;
-
-    min-width: 240px;
-}
-
-.search-icon {
-    position: absolute;
-
-    left: 13px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    color: #6f85a1;
-
-    pointer-events: none;
-}
-
-.search-icon svg {
-    display: block;
-    width: 15px;
-    height: 15px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-}
-
-.search-input {
-    width: 100%;
-    box-sizing: border-box;
-
-    padding: 11px 12px 11px 36px;
-
-    border: 1px solid #29405f;
-
-    border-radius: 7px;
-
-    outline: none;
-
-    background: #091629;
-
-    color: #e2e8f0;
-
-    font-size: 13px;
-
-    transition: border-color 0.15s ease,
-                box-shadow 0.15s ease;
-}
-
-.search-input::placeholder {
-    color: #657b99;
-}
-
-.search-input:focus {
-    border-color: rgba(59, 130, 246, 0.65);
-
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.08);
-}
-
-.filter-select {
-    min-width: 135px;
-
-    padding: 11px 11px;
-
-    border: 1px solid #29405f;
-
-    border-radius: 7px;
-
-    outline: none;
-
-    background: #091629;
-
-    color: #a9bbd3;
-
-    font-size: 13px;
-
-    cursor: pointer;
-}
-
-.filter-select:focus {
-    border-color: rgba(59, 130, 246, 0.65);
-}
-
-
-/* =========================================================
-   TABLE HEADER
-========================================================= */
-
-.alert-table-header {
-    display: grid;
-
-    grid-template-columns:
-        minmax(280px, 2fr)
-        110px
-        110px
-        minmax(160px, 1fr)
-        145px
-        90px;
-
-    gap: 16px;
-
-    align-items: center;
-
-    padding: 12px 20px;
-
-    border-bottom: 1px solid var(--border-soft);
-
-    color: #7186a4;
-
-    font-size: 10px;
-
-    font-weight: 850;
-
-    letter-spacing: 0.8px;
-
-    text-transform: uppercase;
-}
-
-
-/* =========================================================
-   ALERT LIST
-========================================================= */
-
-.alert-list {
-    display: flex;
-    flex-direction: column;
-}
-
-.alert-row {
-    display: grid;
-
-    grid-template-columns:
-        minmax(280px, 2fr)
-        110px
-        110px
-        minmax(160px, 1fr)
-        145px
-        90px;
-
-    gap: 16px;
-
-    align-items: center;
-
-    min-height: 90px;
-
-    padding: 16px 20px;
-
-    border-bottom: 1px solid rgba(148, 163, 184, 0.065);
-
-    transition:
-        background 0.15s ease,
-        border-color 0.15s ease;
-}
-
-.alert-row:last-child {
-    border-bottom: none;
-}
-
-.alert-row:hover {
-    background: rgba(59, 130, 246, 0.035);
-}
-
-
-/* =========================================================
-   DETECTION
-========================================================= */
-
-.alert-main {
-    min-width: 0;
-}
-
-.alert-title-line {
-    display: flex;
-    align-items: center;
-
-    gap: 9px;
-
-    min-width: 0;
-}
-
-.severity-line {
-    width: 4px;
-    height: 28px;
-
-    flex: 0 0 4px;
-
-    border-radius: 5px;
-}
-
-.severity-line.critical {
-    background: #ef4444;
-}
-
-.severity-line.high {
-    background: #f97316;
-}
-
-.severity-line.medium {
-    background: #f59e0b;
-}
-
-.severity-line.low {
-    background: #3b82f6;
-}
-
-.alert-title {
-    overflow: hidden;
-
-    color: #e8eef8;
-
-    font-size: 14px;
-
-    font-weight: 750;
-
-    line-height: 1.4;
-
-    text-overflow: ellipsis;
-
-    white-space: nowrap;
-}
-
-.alert-description {
-    margin: 6px 0 0 13px;
-
-    max-width: 680px;
-
-    color: #7186a4;
-
-    font-size: 11px;
-
-    line-height: 1.5;
-
-    display: -webkit-box;
-
-    -webkit-line-clamp: 1;
-
-    -webkit-box-orient: vertical;
-
-    overflow: hidden;
-}
-
-
-/* =========================================================
-   LIVE TAG
-========================================================= */
-
-.live-tag {
-    display: inline-flex;
-    align-items: center;
-
-    gap: 5px;
-
-    padding: 4px 7px;
-
-    border: 1px solid rgba(239, 68, 68, 0.20);
-
-    border-radius: 5px;
-
-    background: rgba(239, 68, 68, 0.07);
-
-    color: #fca5a5;
-
-    font-size: 9px;
-
-    font-weight: 900;
-
-    letter-spacing: 0.5px;
-}
-
-.live-dot {
-    width: 5px;
-    height: 5px;
-
-    border-radius: 50%;
-
-    background: #ef4444;
-}
-
-
-/* =========================================================
-   BADGES
-========================================================= */
-
-.badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    min-width: 65px;
-
-    padding: 6px 8px;
-
-    border-radius: 5px;
-
-    font-size: 10px;
-
-    font-weight: 850;
-
-    letter-spacing: 0.4px;
-
-    text-transform: uppercase;
-}
-
-.badge-critical {
-    color: #fca5a5;
-
-    background: var(--red-soft);
-
-    border: 1px solid rgba(239, 68, 68, 0.20);
-}
-
-.badge-high {
-    color: #fdba74;
-
-    background: var(--orange-soft);
-
-    border: 1px solid rgba(249, 115, 22, 0.20);
-}
-
-.badge-medium {
-    color: #fcd34d;
-
-    background: var(--yellow-soft);
-
-    border: 1px solid rgba(245, 158, 11, 0.20);
-}
-
-.badge-low {
-    color: #93c5fd;
-
-    background: var(--blue-soft);
-
-    border: 1px solid rgba(59, 130, 246, 0.20);
-}
-
-.badge-open {
-    color: #fcd34d;
-
-    background: rgba(245, 158, 11, 0.07);
-
-    border: 1px solid rgba(245, 158, 11, 0.17);
-}
-
-.badge-resolved {
-    color: #86efac;
-
-    background: rgba(34, 197, 94, 0.07);
-
-    border: 1px solid rgba(34, 197, 94, 0.17);
-}
-
-
-/* =========================================================
-   SOURCE
-========================================================= */
-
-.alert-source {
-    min-width: 0;
-
-    color: #91a7c2;
-
-    font-size: 11px;
-
-    line-height: 1.45;
-
-    overflow: hidden;
-
-    text-overflow: ellipsis;
-
-    white-space: nowrap;
-}
-
-.alert-source.live {
-    color: #fca5a5;
-}
-
-.alert-id {
-    margin-top: 4px;
-
-    color: #526987;
-
-    font-size: 9px;
-}
-
-
-/* =========================================================
-   TIME
-========================================================= */
-
-.alert-time {
-    color: #8ca1bd;
-
-    font-size: 11px;
-
-    line-height: 1.5;
-}
-
-
-/* =========================================================
-   ACTION
-========================================================= */
-
-.resolve-form {
-    margin: 0;
-}
-
-.resolve-button {
-    width: 100%;
-
-    padding: 8px 9px;
-
-    border: 1px solid rgba(34, 197, 94, 0.20);
-
-    border-radius: 6px;
-
-    background: rgba(34, 197, 94, 0.06);
-
-    color: #86efac;
-
-    font-size: 10px;
-
-    font-weight: 800;
-
-    cursor: pointer;
-
-    transition:
-        background 0.15s ease,
-        border-color 0.15s ease;
-}
-
-.resolve-button:hover {
-    background: rgba(34, 197, 94, 0.14);
-
-    border-color: rgba(34, 197, 94, 0.45);
-
-    color: #bbf7d0;
-}
-
-.completed {
-    color: #6c829e;
-
-    font-size: 10px;
-
-    font-weight: 750;
-}
-
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-.empty-state {
-    padding: 65px 20px;
-
-    text-align: center;
-}
-
-.empty-icon {
-    width: 46px;
-    height: 46px;
-
-    margin: 0 auto 14px;
-
-    display: grid;
-
-    place-items: center;
-
-    border-radius: 50%;
-
-    background: var(--green-soft);
-
-    color: #4ade80;
-
-    font-size: 18px;
-}
-
-.empty-state h3 {
-    margin: 0;
-
-    color: #dbeafe;
-
-    font-size: 17px;
-}
-
-.empty-state p {
-    max-width: 450px;
-
-    margin: 7px auto 0;
-
-    color: #657b99;
-
-    font-size: 12px;
-
-    line-height: 1.6;
-}
-
-
-/* =========================================================
-   NO FILTER RESULTS
-========================================================= */
-
-.no-results {
-    display: none;
-
-    padding: 55px 20px;
-
-    text-align: center;
-}
-
-.no-results-icon {
-    margin-bottom: 9px;
-
-    color: #64748b;
-
-    font-size: 26px;
-}
-
-.no-results-title {
-    color: #cbd5e1;
-
-    font-size: 14px;
-
-    font-weight: 750;
-}
-
-.no-results-text {
-    margin-top: 6px;
-
-    color: #64748b;
-
-    font-size: 11px;
-}
-
-
-/* =========================================================
-   RESPONSIVE
-========================================================= */
-
-@media (max-width: 1150px) {
-
-    .alert-table-header {
-        display: none;
-    }
-
-    .alert-row {
-        grid-template-columns:
-            minmax(0, 1fr)
-            95px
-            95px;
-
-        gap: 14px;
-    }
-
-    .alert-source {
-        display: none;
-    }
-
-    .alert-time {
-        text-align: right;
-    }
-
-    .alert-action {
-        grid-column: 2 / 4;
-    }
-
-    .resolve-button {
-        width: auto;
-
-        padding-left: 18px;
-        padding-right: 18px;
-    }
-}
-
-
-@media (max-width: 800px) {
-
-    .alert-summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .alerts-header {
-        align-items: flex-start;
-
-        flex-direction: column;
-    }
-
-    .alerts-status {
-        align-self: flex-start;
-    }
-
-    .filter-bar {
-        flex-wrap: wrap;
-    }
-
-    .search-box {
-        flex-basis: 100%;
-    }
-
-    .filter-select {
-        flex: 1;
-
-        min-width: 120px;
-    }
-}
-
-
-@media (max-width: 600px) {
-
-    .alerts-page {
-        gap: 16px;
-    }
-
-    .alert-summary-grid {
-        gap: 9px;
-    }
-
-    .alert-summary-card {
-        padding: 14px;
-    }
-
-    .alert-summary-value {
-        font-size: 22px;
-    }
-
-    .alerts-title {
-        font-size: 27px;
-    }
-
-    .alerts-subtitle {
-        font-size: 12px;
-    }
-
-    .alert-panel-header {
-        padding: 15px;
-    }
-
-    .panel-title {
-        font-size: 16px;
-    }
-
-    .panel-description {
-        font-size: 11px;
-    }
-
-    .filter-bar {
-        padding: 12px 15px;
-    }
-
-    .alert-row {
-        grid-template-columns:
-            minmax(0, 1fr)
-            85px;
-
-        padding: 14px 15px;
-    }
-
-    .alert-time {
-        display: none;
-    }
-
-    .alert-action {
-        grid-column: 1 / 3;
-    }
-
-    .alert-description {
-        max-width: 100%;
-    }
-
-    .alert-title {
-        font-size: 13px;
-    }
-
-    .alert-description {
-        font-size: 11px;
-    }
-
-    .badge {
-        font-size: 9px;
-        min-width: 60px;
-    }
-}
-
-</style>
-
-
-<div class="alerts-page">
+<div class="page-stack">
 
     {% set alert_counts = namespace(open=0, critical=0, resolved=0) %}
     {% for alert in alerts %}
@@ -989,636 +18,474 @@
         {% endif %}
     {% endfor %}
 
-
-    <!-- =====================================================
-         PAGE HEADER
-    ====================================================== -->
-
-    <div class="alerts-header">
-
-        <div class="alerts-header-left">
-
-            <p class="alerts-eyebrow">Security operations / triage</p>
-
-            <h1 class="alerts-title">
-                Security Alerts
-            </h1>
-
-            <p class="alerts-subtitle">
-                Review model-generated alerts, filter the queue, and record
-                which items have been resolved.
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+        <div class="page-heading">
+            <p class="page-eyebrow">Security Operations / Triage</p>
+            <h1 class="page-title">Security Alerts</h1>
+            <p class="page-subtitle">
+                Review model-generated alerts, filter the queue, inspect representative flow samples, and record resolved items.
             </p>
-
         </div>
 
-
-        <div class="alerts-status{% if alert_counts.open %} has-open{% else %} queue-clear{% endif %}">
-
-            <span class="status-dot"></span>
-
+        <div class="status-pill {{ 'has-open' if alert_counts.open else 'success' }}">
+            <span class="status-dot" aria-hidden="true"></span>
             {% if alert_counts.open %}
                 {{ alert_counts.open }} open alert{% if alert_counts.open != 1 %}s{% endif %}
             {% else %}
                 Queue clear
             {% endif %}
-
         </div>
+    </header>
 
-    </div>
-
-    <section class="alert-summary-grid" aria-label="Alert queue summary">
-        <div class="alert-summary-card">
-            <div class="alert-summary-label">Total alerts</div>
-            <div class="alert-summary-value">{{ alerts|length }}</div>
-        </div>
-        <div class="alert-summary-card open">
-            <div class="alert-summary-label">Open</div>
-            <div class="alert-summary-value">{{ alert_counts.open }}</div>
-        </div>
-        <div class="alert-summary-card critical">
-            <div class="alert-summary-label">Open critical</div>
-            <div class="alert-summary-value">{{ alert_counts.critical }}</div>
-        </div>
-        <div class="alert-summary-card resolved">
-            <div class="alert-summary-label">Resolved</div>
-            <div class="alert-summary-value">{{ alert_counts.resolved }}</div>
-        </div>
-    </section>
-
-
-    <!-- =====================================================
-         ALERT RECORDS
-    ====================================================== -->
-
-    <section class="alert-panel">
-
-
-        <!-- PANEL HEADER -->
-
-        <div class="alert-panel-header">
-
-            <div class="panel-title-group">
-
-                <h2 class="panel-title">
-                    Detection Events
-                </h2>
-
-                <p class="panel-description">
-                    Security events requiring review or resolution.
-                </p>
-
-            </div>
-
-
-            <div class="alert-count">
-                {{ alerts|length }} RECORDS
-            </div>
-
-        </div>
-
-
-        <!-- =================================================
-             SEARCH + FILTERS
-        ================================================== -->
-
-        <div class="filter-bar">
-
-            <div class="search-box">
-
-                <span class="search-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                        <circle cx="11" cy="11" r="7"></circle>
-                        <path d="m16 16 4 4"></path>
+    <!-- SUMMARY KPIS -->
+    <section class="kpi-grid" aria-label="Alert queue summary">
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Total alerts</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 9h17c0-1-2.5-2.5-2.5-9z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M10.2 20.5a2 2 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                 </span>
-
-                <input
-                    type="text"
-                    id="alertSearch"
-                    class="search-input"
-                    placeholder="Search detection events..."
-                    autocomplete="off"
-                >
-
             </div>
+            <div class="kpi-value">{{ alerts|length }}</div>
+            <div class="kpi-caption">Recorded security notifications</div>
+        </article>
 
-
-            <select
-                id="severityFilter"
-                class="filter-select"
-            >
-
-                <option value="all">
-                    All Severity
-                </option>
-
-                <option value="critical">
-                    Critical
-                </option>
-
-                <option value="high">
-                    High
-                </option>
-
-                <option value="medium">
-                    Medium
-                </option>
-
-                <option value="low">
-                    Low
-                </option>
-
-            </select>
-
-
-            <select
-                id="statusFilter"
-                class="filter-select"
-            >
-
-                <option value="all">
-                    All Status
-                </option>
-
-                <option value="open">
-                    Open
-                </option>
-
-                <option value="resolved">
-                    Resolved
-                </option>
-
-            </select>
-
-
-            <select
-                id="sourceFilter"
-                class="filter-select"
-            >
-
-                <option value="all">
-                    All Sources
-                </option>
-
-                <option value="live">
-                    Live Detection
-                </option>
-
-                <option value="csv">
-                    Batch Analysis
-                </option>
-
-            </select>
-
-        </div>
-
-
-        <!-- =================================================
-             ALERT TABLE
-        ================================================== -->
-
-        {% if alerts %}
-
-
-        <div class="alert-table-header">
-
-            <div>
-                Detection
+        <article class="kpi-card warning">
+            <div class="kpi-top">
+                <span class="kpi-label">Open</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
             </div>
+            <div class="kpi-value">{{ alert_counts.open }}</div>
+            <div class="kpi-caption">Awaiting analyst review</div>
+        </article>
 
-            <div>
-                Severity
+        <article class="kpi-card danger">
+            <div class="kpi-top">
+                <span class="kpi-label">Open critical</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3.5l8 14.5H4L12 3.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M12 9.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="12" cy="15.8" r="0.8" fill="currentColor"/>
+                    </svg>
+                </span>
             </div>
+            <div class="kpi-value">{{ alert_counts.critical }}</div>
+            <div class="kpi-caption">Highest-priority open items</div>
+        </article>
 
-            <div>
-                Status
+        <article class="kpi-card success">
+            <div class="kpi-top">
+                <span class="kpi-label">Resolved</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M9.2 12.1l2 2 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
             </div>
-
-            <div>
-                Source
-            </div>
-
-            <div>
-                Detected
-            </div>
-
-            <div>
-                Action
-            </div>
-
-        </div>
-
-
-        <div
-            class="alert-list"
-            id="alertList"
-        >
-
-            {% for alert in alerts %}
-
-                {% set severity = alert.severity|lower %}
-                {% set status = alert.status|lower %}
-
-                {% set is_live =
-                    alert.source == "Live network ML detection"
-                %}
-
-
-                <article
-                    class="alert-row"
-                    data-severity="{{ severity }}"
-                    data-status="{{ status }}"
-                    data-source="{{ 'live' if is_live else 'csv' }}"
-                    data-search="
-                        {{ alert.title|lower }}
-                        {{ (alert.description or '')|lower }}
-                        {{ (alert.source or '')|lower }}
-                        {{ alert.id }}
-                    "
-                >
-
-
-                    <!-- =====================================
-                         DETECTION
-                    ====================================== -->
-
-                    <div class="alert-main">
-
-                        <div class="alert-title-line">
-
-                            <span
-                                class="severity-line {{ severity }}"
-                            ></span>
-
-
-                            <span class="alert-title">
-                                {{ alert.title }}
-                            </span>
-
-
-                            {% if is_live %}
-
-                            <span class="live-tag">
-
-                                <span class="live-dot"></span>
-
-                                LIVE
-
-                            </span>
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="alert-description">
-
-                            {{ alert.description or
-                               "No additional description available." }}
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- =====================================
-                         SEVERITY
-                    ====================================== -->
-
-                    <div>
-
-                        <span
-                            class="badge badge-{{ severity }}"
-                        >
-                            {{ severity }}
-                        </span>
-
-                    </div>
-
-
-                    <!-- =====================================
-                         STATUS
-                    ====================================== -->
-
-                    <div>
-
-                        {% if status == "open" %}
-
-                        <span class="badge badge-open">
-                            OPEN
-                        </span>
-
-                        {% else %}
-
-                        <span class="badge badge-resolved">
-                            RESOLVED
-                        </span>
-
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- =====================================
-                         SOURCE
-                    ====================================== -->
-
-                    <div>
-
-                        <div
-                            class="alert-source {{ 'live' if is_live else '' }}"
-                        >
-
-                            {% if is_live %}
-
-                                Live network ML detection
-
-                            {% else %}
-
-                                {{ alert.source or "Dataset analysis" }}
-
-                            {% endif %}
-
-                        </div>
-
-
-                        <div class="alert-id">
-                            Alert #{{ alert.id }}
-                        </div>
-
-                    </div>
-
-
-                    <!-- =====================================
-                         DETECTION TIME
-                    ====================================== -->
-
-                    <div class="alert-time">
-
-                        {{ alert.created_at|datetime12 }}
-
-                    </div>
-
-
-                    <!-- =====================================
-                         ACTION
-                    ====================================== -->
-
-                    <div class="alert-action">
-
-                        {% if status == "open" %}
-
-                        <form
-                            class="resolve-form"
-                            method="POST"
-                            action="{{ url_for(
-                                'resolve_alert',
-                                alert_id=alert.id
-                            ) }}"
-                        >
-
-                            <input
-                                type="hidden"
-                                name="csrf_token"
-                                value="{{ csrf_token() }}"
-                            >
-
-                            <button
-                                type="submit"
-                                class="resolve-button"
-                            >
-                                Resolve
-                            </button>
-
-                        </form>
-
-                        {% else %}
-
-                        <span class="completed">
-                            COMPLETED
-                        </span>
-
-                        {% endif %}
-
-                    </div>
-
-
-                </article>
-
-            {% endfor %}
-
-        </div>
-
-
-        <!-- ================================================
-             NO SEARCH/FILTER RESULTS
-        ================================================= -->
-
-        <div
-            id="noFilterResults"
-            class="no-results"
-        >
-
-            <div class="no-results-icon">
-                ◌
-            </div>
-
-            <div class="no-results-title">
-                No matching alerts
-            </div>
-
-            <div class="no-results-text">
-                Try changing your search or filter selection.
-            </div>
-
-        </div>
-
-
-        {% else %}
-
-
-        <!-- ================================================
-             EMPTY DATABASE
-        ================================================= -->
-
-        <div class="empty-state">
-
-            <div class="empty-icon">
-                ✓
-            </div>
-
-
-            <h3>
-                No Security Alerts
-            </h3>
-
-
-            <p>
-                There are currently no recorded security events.
-                Alerts generated from dataset analysis or live
-                network monitoring will appear here.
-            </p>
-
-        </div>
-
-
-        {% endif %}
-
-
+            <div class="kpi-value">{{ alert_counts.resolved }}</div>
+            <div class="kpi-caption">Completed triage items</div>
+        </article>
     </section>
 
+    <!-- MAIN ALERT QUEUE PANEL -->
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title">Detection Events</h2>
+                <p class="panel-desc">Click any alert to open the triage drawer and inspect structured flow telemetry.</p>
+            </div>
+
+            <div class="pill-tabs" role="tablist" aria-label="Quick status filter">
+                <button type="button" class="pill-tab active" data-quick-tab="all">All ({{ alerts|length }})</button>
+                <button type="button" class="pill-tab" data-quick-tab="open">Open ({{ alert_counts.open }})</button>
+                <button type="button" class="pill-tab" data-quick-tab="resolved">Resolved ({{ alert_counts.resolved }})</button>
+            </div>
+        </div>
+
+        <!-- FILTER BAR -->
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 20px; border-bottom: 1px solid var(--border-subtle); background: var(--surface-substat);">
+            <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+                <input type="text" id="alertSearch" class="field-control" placeholder="Search detection title, flow details, or alert ID..." autocomplete="off">
+            </div>
+
+            <select id="severityFilter" class="filter-control" style="width: auto; min-width: 135px;" aria-label="Filter by severity">
+                <option value="all">All Severity</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+
+            <select id="statusFilter" class="filter-control" style="width: auto; min-width: 125px;" aria-label="Filter by status">
+                <option value="all">All Status</option>
+                <option value="open">Open</option>
+                <option value="resolved">Resolved</option>
+            </select>
+
+            <select id="sourceFilter" class="filter-control" style="width: auto; min-width: 150px;" aria-label="Filter by source">
+                <option value="all">All Sources</option>
+                <option value="live">Live Detection</option>
+                <option value="csv">Batch Analysis</option>
+            </select>
+
+            <span id="visibleAlertsCounter" class="mono" style="font-size: 12px; color: var(--text-muted); margin-left: auto;">
+                {{ alerts|length }} shown
+            </span>
+        </div>
+
+        {% if alerts %}
+            <div class="alert-queue-header">
+                <div>Detection</div>
+                <div>Severity</div>
+                <div>Status</div>
+                <div>Source</div>
+                <div>Detected</div>
+                <div>Actions</div>
+            </div>
+
+            <div id="alertList">
+                {% for alert in alerts %}
+                    {% set severity = alert.severity|lower %}
+                    {% set status = alert.status|lower %}
+                    {% set is_live = alert.source == "Live network ML detection" %}
+                    {% set resolve_url = url_for('resolve_alert', alert_id=alert.id) %}
+
+                    <article class="alert-queue-row"
+                             data-severity="{{ severity }}"
+                             data-status="{{ status }}"
+                             data-source="{{ 'live' if is_live else 'csv' }}"
+                             data-search="{{ alert.title|lower }} {{ (alert.description or '')|lower }} {{ (alert.source or '')|lower }} {{ alert.id }}"
+                             data-alert-id="{{ alert.id }}"
+                             data-alert-title="{{ alert.title }}"
+                             data-alert-description="{{ alert.description or 'No additional description available.' }}"
+                             data-alert-source="{{ 'Live network ML detection' if is_live else (alert.source or 'Dataset analysis') }}"
+                             data-alert-time="{{ alert.created_at|datetime12 }}"
+                             data-resolve-url="{{ resolve_url }}">
+
+                        <div style="display: flex; align-items: flex-start; gap: 12px; min-width: 0; cursor: pointer;" class="alert-inspect-trigger">
+                            <span class="severity-stripe {{ severity }}" aria-hidden="true"></span>
+                            <div style="min-width: 0;">
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <span style="font-size: 13.5px; font-weight: 600; color: var(--text-heading); overflow: hidden; text-overflow: ellipsis;">
+                                        {{ alert.title }}
+                                    </span>
+                                    {% if is_live %}
+                                        <span class="badge badge-critical" style="font-size: 10px; padding: 2px 7px;">
+                                            <span class="status-dot" style="width: 5px; height: 5px;"></span>
+                                            LIVE
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <div style="margin-top: 3px; font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 540px;">
+                                    {{ alert.description or "No additional description available." }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="badge badge-{{ severity }}">{{ severity }}</span>
+                        </div>
+
+                        <div>
+                            {% if status == "open" %}
+                                <span class="badge badge-open">OPEN</span>
+                            {% else %}
+                                <span class="badge badge-resolved">RESOLVED</span>
+                            {% endif %}
+                        </div>
+
+                        <div style="min-width: 0;">
+                            <div class="{{ 'alert-source-live' if is_live else '' }}" style="font-size: 12.5px; color: {{ '' if is_live else 'var(--text-secondary)' }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ "Live network ML detection" if is_live else (alert.source or "Dataset analysis") }}
+                            </div>
+                            <div class="mono" style="font-size: 11px; color: var(--text-muted);">Alert #{{ alert.id }}</div>
+                        </div>
+
+                        <div style="font-size: 12px; color: var(--text-secondary); white-space: nowrap;">
+                            {{ alert.created_at|datetime12 }}
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <button type="button" class="btn btn-sm alert-inspect-btn">Inspect</button>
+                            {% if status == "open" %}
+                                <form method="POST" action="{{ resolve_url }}" style="margin: 0;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-success btn-sm">Resolve</button>
+                                </form>
+                            {% else %}
+                                <span style="font-size: 11.5px; font-weight: 500; color: var(--text-muted);">Done</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <div id="noFilterResults" style="display: none;" class="empty-state">
+                <div class="empty-state-title">No matching alerts</div>
+                <p class="empty-state-copy">Try adjusting your search query or filter selections.</p>
+                <button type="button" class="btn btn-sm" id="resetAlertFiltersBtn">Clear Filters</button>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon success" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M9.2 12.1l2 2 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="empty-state-title">No Security Alerts</div>
+                <p class="empty-state-copy">
+                    There are currently no recorded security events. Alerts generated from dataset analysis or live network monitoring will appear here.
+                </p>
+            </div>
+        {% endif %}
+    </section>
 
 </div>
 
+<!-- SLIDE-OVER TRIAGE DRAWER -->
+<div class="cs-drawer-backdrop" id="alertDrawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerAlertTitle">
+    <div class="cs-drawer">
+        <div class="cs-drawer-head">
+            <div style="min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;" id="drawerBadges"></div>
+                <h2 id="drawerAlertTitle" style="margin: 0; font-size: 17px; color: var(--text-heading); line-height: 1.3;"></h2>
+                <div id="drawerAlertMeta" style="margin-top: 5px; font-size: 12px; color: var(--text-muted);"></div>
+            </div>
+            <button type="button" class="cs-modal-close" id="drawerCloseBtn" aria-label="Close triage drawer">&times;</button>
+        </div>
+
+        <div class="cs-drawer-body" id="drawerBodyContent"></div>
+
+        <div class="cs-drawer-foot">
+            <button type="button" class="btn btn-sm" id="drawerDismissBtn">Close</button>
+            <form method="POST" action="" id="drawerResolveForm" style="margin: 0; display: none;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-success btn-sm">Mark as Resolved</button>
+            </form>
+        </div>
+    </div>
+</div>
 
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("alertSearch");
+    const severityFilter = document.getElementById("severityFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const sourceFilter = document.getElementById("sourceFilter");
+    const quickTabs = Array.from(document.querySelectorAll("[data-quick-tab]"));
+    const rows = Array.from(document.querySelectorAll(".alert-queue-row"));
+    const noResults = document.getElementById("noFilterResults");
+    const counter = document.getElementById("visibleAlertsCounter");
+    const resetBtn = document.getElementById("resetAlertFiltersBtn");
 
-
-    const searchInput =
-        document.getElementById("alertSearch");
-
-
-    const severityFilter =
-        document.getElementById("severityFilter");
-
-
-    const statusFilter =
-        document.getElementById("statusFilter");
-
-
-    const sourceFilter =
-        document.getElementById("sourceFilter");
-
-
-    const rows =
-        Array.from(
-            document.querySelectorAll(".alert-row")
-        );
-
-
-    const noResults =
-        document.getElementById("noFilterResults");
-
+    function syncQuickTabs() {
+        const currentStatus = statusFilter ? statusFilter.value : "all";
+        quickTabs.forEach(function (tab) {
+            tab.classList.toggle("active", tab.dataset.quickTab === currentStatus);
+        });
+    }
 
     function filterAlerts() {
-
-        const search =
-            (searchInput?.value || "")
-                .trim()
-                .toLowerCase();
-
-
-        const severity =
-            severityFilter?.value || "all";
-
-
-        const status =
-            statusFilter?.value || "all";
-
-
-        const source =
-            sourceFilter?.value || "all";
-
+        const search = (searchInput?.value || "").trim().toLowerCase();
+        const severity = severityFilter?.value || "all";
+        const status = statusFilter?.value || "all";
+        const source = sourceFilter?.value || "all";
 
         let visibleCount = 0;
 
-
         rows.forEach(function (row) {
+            const matchesSearch = !search || (row.dataset.search || "").includes(search);
+            const matchesSeverity = severity === "all" || (row.dataset.severity || "") === severity;
+            const matchesStatus = status === "all" || (row.dataset.status || "") === status;
+            const matchesSource = source === "all" || (row.dataset.source || "") === source;
 
-            const rowSearch =
-                row.dataset.search || "";
-
-
-            const rowSeverity =
-                row.dataset.severity || "";
-
-
-            const rowStatus =
-                row.dataset.status || "";
-
-
-            const rowSource =
-                row.dataset.source || "";
-
-
-            const matchesSearch =
-                !search ||
-                rowSearch.includes(search);
-
-
-            const matchesSeverity =
-                severity === "all" ||
-                rowSeverity === severity;
-
-
-            const matchesStatus =
-                status === "all" ||
-                rowStatus === status;
-
-
-            const matchesSource =
-                source === "all" ||
-                rowSource === source;
-
-
-            const visible =
-                matchesSearch &&
-                matchesSeverity &&
-                matchesStatus &&
-                matchesSource;
-
-
-            row.style.display =
-                visible ? "grid" : "none";
-
-
-            if (visible) {
-                visibleCount++;
-            }
-
+            const visible = matchesSearch && matchesSeverity && matchesStatus && matchesSource;
+            row.style.display = visible ? "grid" : "none";
+            if (visible) visibleCount++;
         });
 
-
-        if (noResults) {
-
-            noResults.style.display =
-                visibleCount === 0
-                    ? "block"
-                    : "none";
-
-        }
-
+        if (counter) counter.textContent = visibleCount + " shown";
+        if (noResults && rows.length > 0) noResults.style.display = visibleCount === 0 ? "block" : "none";
+        syncQuickTabs();
     }
 
+    quickTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            if (statusFilter) statusFilter.value = tab.dataset.quickTab || "all";
+            filterAlerts();
+        });
+    });
 
-    searchInput?.addEventListener(
-        "input",
-        filterAlerts
-    );
+    searchInput?.addEventListener("input", filterAlerts);
+    severityFilter?.addEventListener("change", filterAlerts);
+    statusFilter?.addEventListener("change", filterAlerts);
+    sourceFilter?.addEventListener("change", filterAlerts);
 
+    resetBtn?.addEventListener("click", function () {
+        if (searchInput) searchInput.value = "";
+        if (severityFilter) severityFilter.value = "all";
+        if (statusFilter) statusFilter.value = "all";
+        if (sourceFilter) sourceFilter.value = "all";
+        filterAlerts();
+    });
 
-    severityFilter?.addEventListener(
-        "change",
-        filterAlerts
-    );
+    // Structured Slide-over Triage Drawer
+    const drawerBackdrop = document.getElementById("alertDrawerBackdrop");
+    const drawerTitle = document.getElementById("drawerAlertTitle");
+    const drawerMeta = document.getElementById("drawerAlertMeta");
+    const drawerBadges = document.getElementById("drawerBadges");
+    const drawerBody = document.getElementById("drawerBodyContent");
+    const drawerResolveForm = document.getElementById("drawerResolveForm");
+    const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+    const drawerDismissBtn = document.getElementById("drawerDismissBtn");
 
+    function renderStructuredDescription(text) {
+        if (!drawerBody) return;
+        drawerBody.innerHTML = "";
 
-    statusFilter?.addEventListener(
-        "change",
-        filterAlerts
-    );
+        const lines = String(text || "").split(/\r?\n/);
+        const summaryLines = [];
+        const samples = [];
+        let currentSample = null;
 
+        lines.forEach(function (line) {
+            const trimmed = line.trim();
+            if (!trimmed) return;
+            if (/^REPRESENTATIVE FLOW DETAILS/i.test(trimmed)) return;
+            if (/^Sample\s+\d+/i.test(trimmed)) {
+                currentSample = { title: trimmed, fields: [] };
+                samples.push(currentSample);
+            } else if (currentSample && trimmed.includes(":")) {
+                const idx = trimmed.indexOf(":");
+                currentSample.fields.push([trimmed.slice(0, idx).trim(), trimmed.slice(idx + 1).trim()]);
+            } else if (currentSample) {
+                currentSample.fields.push(["Detail", trimmed]);
+            } else {
+                summaryLines.push(trimmed);
+            }
+        });
 
-    sourceFilter?.addEventListener(
-        "change",
-        filterAlerts
-    );
+        if (summaryLines.length) {
+            const sumBox = document.createElement("div");
+            sumBox.className = "substat-box";
+            sumBox.style.display = "grid";
+            sumBox.style.gap = "6px";
 
+            const heading = document.createElement("div");
+            heading.style.cssText = "font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:2px;";
+            heading.textContent = "Screening Context";
+            sumBox.appendChild(heading);
 
+            summaryLines.forEach(function (l) {
+                const p = document.createElement("div");
+                p.style.cssText = "font-size:13px;color:var(--text-primary);line-height:1.5;";
+                p.textContent = l;
+                sumBox.appendChild(p);
+            });
+            drawerBody.appendChild(sumBox);
+        }
+
+        if (samples.length) {
+            const sampHeading = document.createElement("div");
+            sampHeading.style.cssText = "font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);";
+            sampHeading.textContent = "Representative Flow Samples (" + samples.length + ")";
+            drawerBody.appendChild(sampHeading);
+
+            samples.forEach(function (samp) {
+                const card = document.createElement("div");
+                card.className = "report-sample-card";
+
+                const title = document.createElement("div");
+                title.style.cssText = "font-size:12.5px;font-weight:600;color:var(--accent-text);padding-bottom:6px;border-bottom:1px solid var(--border-subtle);";
+                title.textContent = samp.title;
+                card.appendChild(title);
+
+                const grid = document.createElement("div");
+                grid.className = "detail-grid";
+                grid.style.marginTop = "4px";
+
+                samp.fields.forEach(function ([k, v]) {
+                    const row = document.createElement("div");
+                    row.style.cssText = "font-size:12px;display:flex;justify-content:space-between;gap:8px;";
+                    const ks = document.createElement("span");
+                    ks.style.color = "var(--text-muted)";
+                    ks.textContent = k;
+                    const vs = document.createElement("strong");
+                    vs.className = "mono";
+                    vs.style.color = "var(--text-heading)";
+                    vs.textContent = v;
+                    row.appendChild(ks);
+                    row.appendChild(vs);
+                    grid.appendChild(row);
+                });
+
+                card.appendChild(grid);
+                drawerBody.appendChild(card);
+            });
+        }
+    }
+
+    function openDrawer(row) {
+        if (!drawerBackdrop || !row) return;
+        const sev = row.dataset.severity || "medium";
+        const st = row.dataset.status || "open";
+        const id = row.dataset.alertId || "";
+
+        drawerTitle.textContent = row.dataset.alertTitle || "Alert";
+        drawerMeta.textContent = "Alert #" + id + " · " + (row.dataset.alertTime || "") + " · " + (row.dataset.alertSource || "");
+        renderStructuredDescription(row.dataset.alertDescription || "");
+
+        drawerBadges.innerHTML = "";
+        const sevBadge = document.createElement("span");
+        sevBadge.className = "badge badge-" + sev;
+        sevBadge.textContent = sev;
+
+        const stBadge = document.createElement("span");
+        stBadge.className = "badge badge-" + st;
+        stBadge.textContent = st;
+
+        drawerBadges.appendChild(sevBadge);
+        drawerBadges.appendChild(stBadge);
+
+        if (drawerResolveForm) {
+            if (st === "open" && row.dataset.resolveUrl) {
+                drawerResolveForm.action = row.dataset.resolveUrl;
+                drawerResolveForm.style.display = "inline-block";
+            } else {
+                drawerResolveForm.style.display = "none";
+            }
+        }
+
+        drawerBackdrop.classList.add("active");
+    }
+
+    function closeDrawer() { drawerBackdrop?.classList.remove("active"); }
+
+    rows.forEach(function (row) {
+        row.querySelector(".alert-inspect-trigger")?.addEventListener("click", function () { openDrawer(row); });
+        row.querySelector(".alert-inspect-btn")?.addEventListener("click", function () { openDrawer(row); });
+    });
+
+    drawerCloseBtn?.addEventListener("click", closeDrawer);
+    drawerDismissBtn?.addEventListener("click", closeDrawer);
+    drawerBackdrop?.addEventListener("click", function (e) { if (e.target === drawerBackdrop) closeDrawer(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
 });
-
 </script>
-
 {% endblock %}

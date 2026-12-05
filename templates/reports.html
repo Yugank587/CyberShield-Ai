@@ -1,352 +1,10 @@
-
 {% extends "base.html" %}
 
 {% block title %}Reports | CyberShield AI{% endblock %}
+{% block page_name %}Reports{% endblock %}
 
 {% block content %}
-
-<style>
-.reports-page {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    max-width: 1440px;
-    margin: 0 auto;
-    color: #eaf1ff;
-}
-
-.reports-page * {
-    box-sizing: border-box;
-}
-
-.reports-page .eyebrow {
-    color: #60a5fa;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.35px;
-    margin: 0 0 8px;
-    text-transform: uppercase;
-}
-
-.reports-page .muted {
-    color: #9aabc1;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.reports-page .panel {
-    background: linear-gradient(145deg, #111d30, #0e192a);
-    border: 1px solid #293b55;
-    border-radius: 12px;
-    padding: 24px;
-}
-
-.reports-page .page-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.reports-page h1 {
-    font-size: clamp(26px, 3vw, 34px);
-    letter-spacing: -.65px;
-    margin: 0 0 9px;
-}
-
-.reports-page h2 {
-    font-size: 17px;
-    margin: 0;
-}
-
-/* SUMMARY */
-
-.reports-page .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4,minmax(0,1fr));
-    gap: 14px;
-}
-
-.reports-page .stat-card {
-    padding: 19px 20px;
-    background: linear-gradient(145deg, #121f33, #0e192b);
-    border: 1px solid #293b55;
-    border-radius: 11px;
-}
-
-.reports-page .stat-label {
-    color: #9aabc1;
-    font-size: 12px;
-    font-weight: 680;
-}
-
-.reports-page .stat-value {
-    margin-top: 11px;
-    color: #f1f5f9;
-    font-size: 28px;
-    font-weight: 760;
-    letter-spacing: -.45px;
-    overflow-wrap: anywhere;
-}
-
-.reports-page .stat-caption {
-    margin-top: 6px;
-    color: #71839b;
-    font-size: 10px;
-    line-height: 1.45;
-}
-
-.reports-page .stat-card.threat .stat-value {
-    color: #fb7185;
-}
-
-.reports-page .stat-card.benign .stat-value {
-    color: #4ade80;
-}
-
-.reports-page .stat-card.scans .stat-value {
-    color: #60a5fa;
-}
-
-/* REPORT TABLE */
-
-.reports-page .table-wrapper {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 19px;
-}
-
-.reports-page .report-table {
-    width: 100%;
-    min-width: 750px;
-    border-collapse: collapse;
-}
-
-.reports-page .report-table th {
-    text-align: left;
-    padding: 14px 12px;
-    color: #9aabc1;
-    font-size: 11px;
-    font-weight: 750;
-    letter-spacing: .7px;
-    text-transform: uppercase;
-    border-bottom: 1px solid #2b405f;
-}
-
-.reports-page .report-table td {
-    padding: 16px 12px;
-    border-bottom: 1px solid rgba(43,64,95,.6);
-    color: #dbeafe;
-    font-size: 12px;
-    vertical-align: middle;
-}
-
-.reports-page .report-table tr:last-child td {
-    border-bottom: none;
-}
-
-.reports-page .report-table tbody tr:hover {
-    background: rgba(59,130,246,.04);
-}
-
-.reports-page .dataset-name {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 220px;
-}
-
-.reports-page .dataset-icon {
-    width: 35px;
-    height: 35px;
-    min-width: 35px;
-    display: grid;
-    place-items: center;
-    border-radius: 9px;
-    background: rgba(59,130,246,.13);
-    color: #60a5fa;
-    font-size: 16px;
-}
-
-.reports-page .dataset-name strong {
-    display: block;
-    color: #f1f5f9;
-    font-size: 12px;
-    max-width: 260px;
-    overflow-wrap: anywhere;
-    line-height: 1.5;
-}
-
-.reports-page .dataset-name small {
-    display: block;
-    color: #8194b1;
-    font-size: 10px;
-    margin-top: 4px;
-}
-
-.reports-page .threat-number {
-    color: #fb7185 !important;
-    font-weight: 800;
-}
-
-.reports-page .rate-cell {
-    min-width: 110px;
-}
-
-.reports-page .rate-label {
-    display: block;
-    margin-bottom: 6px;
-    font-weight: 750;
-}
-
-.reports-page .rate-track {
-    width: 85px;
-    height: 5px;
-    border-radius: 20px;
-    background: #2b405f;
-    overflow: hidden;
-}
-
-.reports-page .rate-fill {
-    height: 100%;
-    background: #fb7185;
-    border-radius: 20px;
-}
-
-.reports-page .status {
-    display: inline-block;
-    padding: 6px 9px;
-    border-radius: 20px;
-    font-size: 9px;
-    font-weight: 800;
-}
-
-.reports-page .status.completed {
-    color: #4ade80;
-    background: rgba(34,197,94,.1);
-}
-
-.reports-page .status.other {
-    color: #fbbf24;
-    background: rgba(251,191,36,.1);
-}
-
-/* REPORT INSIGHTS */
-
-.reports-page .insight-grid {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 15px;
-}
-
-.reports-page .insight-card {
-    padding: 20px;
-    background: rgba(7,17,31,.30);
-    border: 1px solid rgba(148,163,184,.15);
-    border-radius: 10px;
-}
-
-.reports-page .insight-card h3 {
-    color: #eaf1ff;
-    font-size: 13px;
-    margin: 0 0 12px;
-}
-
-.reports-page .insight-card p {
-    color: #94a3b8;
-    font-size: 11px;
-    line-height: 1.7;
-    margin: 0;
-}
-
-.reports-page .empty-state {
-    text-align: center;
-    padding: 45px 15px;
-}
-
-.reports-page .empty-icon {
-    font-size: 35px;
-    margin-bottom: 12px;
-}
-
-.reports-page .primary-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 42px;
-    padding: 0 16px;
-    border-radius: 8px;
-    border: 1px solid #3974d4;
-    background: #2563b9;
-    color: white;
-    text-decoration: none;
-    font-size: 12px;
-    font-weight: 740;
-}
-
-.reports-page .primary-link:hover {
-    border-color: #5791eb;
-    background: #2e73ce;
-}
-
-@media(max-width:850px) {
-    .reports-page .stats-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
-}
-
-@media(max-width:600px) {
-    .reports-page .panel {
-        padding: 18px;
-    }
-
-    .reports-page .insight-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .reports-page h1 {
-        font-size: 26px;
-    }
-
-    .reports-page .stat-card {
-        padding: 14px;
-    }
-
-    .reports-page .stat-value {
-        font-size: 23px;
-    }
-}
-</style>
-
-
-<div class="reports-page">
-
-    <!-- HEADER -->
-
-    <section class="page-heading">
-
-        <div>
-            <p class="eyebrow">Security operations / reporting</p>
-
-            <h1>Analysis reports</h1>
-
-            <p class="muted">
-                Review saved flow-analysis runs and their model-generated screening candidates.
-            </p>
-        </div>
-
-        <a
-            href="{{ url_for('analysis') }}"
-            class="primary-link"
-        >
-            + New analysis
-        </a>
-
-    </section>
-
-
-    <!-- CALCULATE TOTALS -->
+<div class="page-stack">
 
     {% set total_scans = runs|length %}
     {% set total_records = namespace(value=0) %}
@@ -358,308 +16,500 @@
     {% endfor %}
 
     {% set total_below_threshold = total_records.value - total_threats.value %}
+    {% set overall_rate = (total_threats.value / total_records.value * 100) if total_records.value else 0 %}
+    {% set below_rate = (100 - overall_rate) if total_records.value else 0 %}
 
-    {% set overall_rate = (
-        total_threats.value / total_records.value * 100
-    ) if total_records.value else 0 %}
-
-
-    <!-- SUMMARY CARDS -->
-
-    <section class="stats-grid">
-
-        <div class="stat-card scans">
-
-            <div class="stat-label">Analysis runs</div>
-
-            <div class="stat-value">
-                {{ total_scans }}
-            </div>
-
-            <div class="stat-caption">Saved dataset analyses</div>
-
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="page-heading">
+            <p class="page-eyebrow">Security Operations / Reporting</p>
+            <h1 class="page-title">Analysis reports</h1>
+            <p class="page-subtitle">
+                Executive summary of saved dataset screening runs, candidate distributions, and cumulative coverage.
+            </p>
         </div>
 
-
-        <div class="stat-card">
-
-            <div class="stat-label">Records analyzed</div>
-
-            <div class="stat-value">
-                {{ "{:,}".format(total_records.value) }}
-            </div>
-
-            <div class="stat-caption">Cumulative across saved runs</div>
-
+        <div class="page-actions">
+            {% if runs %}
+                <button type="button" class="btn" id="printReportBtn">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 9V4h12v5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <rect x="4" y="9" width="16" height="8" rx="2" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M7 14h10v6H7v-6z" fill="var(--bg-surface)" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                    Print / PDF
+                </button>
+                <button type="button" class="btn" id="exportReportsCsvBtn">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <path d="M12 4v11m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Export CSV
+                </button>
+            {% endif %}
+            <a href="{{ url_for('analysis') }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                New analysis
+            </a>
         </div>
-
-
-        <div class="stat-card threat">
-
-            <div class="stat-label">Review candidates</div>
-
-            <div class="stat-value">
-                {{ "{:,}".format(total_threats.value) }}
-            </div>
-
-            <div class="stat-caption">Provisional raw-score screening; manual review required</div>
-
-        </div>
-
-
-        <div class="stat-card benign">
-
-            <div class="stat-label">Below review threshold</div>
-
-            <div class="stat-value">
-                {{ "{:,}".format(total_below_threshold) }}
-            </div>
-
-            <div class="stat-caption">Not a verified benign classification</div>
-
-        </div>
-
     </section>
 
-
-    <!-- REPORT HISTORY -->
-
-    <section class="panel">
-
-        <div class="page-heading">
-
-            <div>
-                <p class="eyebrow">ANALYSIS ARCHIVE</p>
-                <h2>Analysis history</h2>
+    <!-- EXECUTIVE METRIC RIBBON -->
+    <section class="report-exec-strip" aria-label="Executive screening summary">
+        <div class="report-exec-cell">
+            <div class="kpi-top">
+                <span class="kpi-label">Analysis runs</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M8.5 15.5v-3M12 15.5v-6.5M15.5 15.5v-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
             </div>
-
-            <span class="muted">
-                {{ total_scans }} saved reports
-            </span>
-
+            <div class="kpi-value" style="margin-top: 10px;">{{ total_scans }}</div>
+            <div class="kpi-caption">Saved dataset analyses</div>
         </div>
 
+        <div class="report-exec-cell">
+            <div class="kpi-top">
+                <span class="kpi-label">Records screened</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <ellipse cx="12" cy="6" rx="7.5" ry="2.5" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M4.5 6v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5V6" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M4.5 12v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                </span>
+            </div>
+            <div class="kpi-value" style="margin-top: 10px;">{{ "{:,}".format(total_records.value) }}</div>
+            <div class="kpi-caption">Cumulative across saved runs</div>
+        </div>
 
-        {% if runs %}
+        <div class="report-exec-cell">
+            <div class="kpi-top">
+                <span class="kpi-label">Review candidates</span>
+                <span class="kpi-icon" style="color: var(--danger-text); background: var(--danger-soft); border-color: rgba(220,38,38,0.2);" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3.5l8 14.5H4L12 3.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M12 9.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="12" cy="15.8" r="0.8" fill="currentColor"/>
+                    </svg>
+                </span>
+            </div>
+            <div class="kpi-value" style="margin-top: 10px; color: var(--danger-text);">{{ "{:,}".format(total_threats.value) }}</div>
+            <div class="kpi-caption">Provisional raw-score screening</div>
+        </div>
 
-            <div class="table-wrapper">
+        <div class="report-exec-cell">
+            <div class="kpi-top">
+                <span class="kpi-label">Below review threshold</span>
+                <span class="kpi-icon" style="color: var(--success-text); background: var(--success-soft); border-color: var(--accent-border);" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M9.2 12.1l2 2 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+            </div>
+            <div class="kpi-value" style="margin-top: 10px; color: var(--success-text);">{{ "{:,}".format(total_below_threshold) }}</div>
+            <div class="kpi-caption">Not a verified benign classification</div>
+        </div>
+    </section>
 
-                <table class="report-table">
+    {% if runs %}
+        <!-- EXECUTIVE VISUALIZATION GRID -->
+        <section class="visual-grid-2">
+            <!-- TREND CHART -->
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">Candidate Rate Across Runs</h2>
+                        <p class="panel-desc">Latest {{ [runs|length, 10]|min }} runs · hover any column for run details</p>
+                    </div>
+                    <span class="status-pill info" id="reportChartTooltip">Hover a run</span>
+                </div>
+                <div class="panel-body">
+                    <div style="width: 100%; overflow-x: auto;">
+                        <svg id="reportsBarChart" viewBox="0 0 560 190" style="width: 100%; min-width: 380px; height: 190px; display: block;" role="img" aria-label="Candidate rate across recent runs"></svg>
+                    </div>
+                </div>
+            </article>
 
-                    <thead>
+            <!-- CUMULATIVE OUTCOME BREAKDOWN -->
+            <article class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2 class="panel-title">Cumulative Screening Posture</h2>
+                        <p class="panel-desc">Share of records flagged for manual investigation</p>
+                    </div>
+                    <span class="badge">{{ "%.2f"|format(overall_rate) }}% flagged</span>
+                </div>
+                <div class="panel-body">
+                    <div class="svg-donut-wrap" style="justify-content: flex-start; gap: 24px;">
+                        {% set radius = 62 %}
+                        {% set circ = 389.56 %}
+                        {% set threat_arc = (overall_rate / 100.0) * circ %}
+                        {% set benign_arc = circ - threat_arc %}
 
-                        <tr>
-                            <th>Dataset</th>
-                            <th>Total Records</th>
-                            <th>Review candidates</th>
-                            <th>Candidate rate</th>
-                            <th>Date</th>
-                            <th>Status</th>
-                        </tr>
+                        <div class="svg-donut-box" style="width: 152px; height: 152px;">
+                            <svg viewBox="0 0 152 152" width="152" height="152" aria-label="Cumulative screening breakdown">
+                                <circle cx="76" cy="76" r="{{ radius }}" fill="none" stroke="var(--border-subtle)" stroke-width="15"></circle>
+                                <circle cx="76" cy="76" r="{{ radius }}" fill="none" stroke="var(--accent)" stroke-width="15"
+                                        stroke-dasharray="{{ benign_arc }} {{ circ }}"
+                                        stroke-dashoffset="-{{ threat_arc }}"
+                                        transform="rotate(-90 76 76)"></circle>
+                                <circle cx="76" cy="76" r="{{ radius }}" fill="none" stroke="var(--danger)" stroke-width="15"
+                                        stroke-dasharray="{{ threat_arc }} {{ circ }}"
+                                        transform="rotate(-90 76 76)"></circle>
+                            </svg>
+                            <div class="svg-donut-center">
+                                <strong>{{ "%.1f"|format(overall_rate) }}%</strong>
+                                <span>Flagged</span>
+                            </div>
+                        </div>
 
-                    </thead>
-
-
-                    <tbody>
-
-                        {% for run in runs %}
-
-                            {% set record_count = run.total_records or 0 %}
-                            {% set threat_count = run.threats_detected or 0 %}
-
-                            {% set threat_rate = (
-                                threat_count / record_count * 100
-                            ) if record_count else 0 %}
-
-                            <tr>
-
-                                <td>
-
-                                    <div class="dataset-name">
-
-                                        <span class="dataset-icon">▤</span>
-
-                                        <div>
-
-                                            <strong>
-                                                {{ run.filename }}
-                                            </strong>
-
-                                            <small>
-                                                Analysis ID: #{{ run.id }}
-                                            </small>
-
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-
-                                <td>
-                                    {{ "{:,}".format(record_count) }}
-                                </td>
-
-
-                                <td class="threat-number">
-                                    {{ "{:,}".format(threat_count) }}
-                                </td>
-
-
-                                <td class="rate-cell">
-
-                                    <span class="rate-label">
-                                        {{ "%.2f"|format(threat_rate) }}%
+                        <div style="flex: 1; min-width: 180px; display: grid; gap: 12px;">
+                            <div class="substat-box" style="padding: 10px 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+                                    <span style="display: inline-flex; align-items: center; gap: 7px; color: var(--text-secondary);">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--danger);"></span>
+                                        Review candidates
                                     </span>
+                                    <strong class="mono">{{ "{:,}".format(total_threats.value) }}</strong>
+                                </div>
+                            </div>
+                            <div class="substat-box" style="padding: 10px 12px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
+                                    <span style="display: inline-flex; align-items: center; gap: 7px; color: var(--text-secondary);">
+                                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent);"></span>
+                                        Below threshold
+                                    </span>
+                                    <strong class="mono">{{ "{:,}".format(total_below_threshold) }}</strong>
+                                </div>
+                            </div>
+                            <p style="margin: 0; font-size: 11.5px; color: var(--text-muted); line-height: 1.45;">
+                                Totals are cumulative across {{ total_scans }} runs; repeated uploads are counted separately.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+    {% endif %}
 
-                                    <div class="rate-track">
-
-                                        <div
-                                            class="rate-fill"
-                                            style="width:{{ [threat_rate,100]|min }}%;"
-                                        ></div>
-
-                                    </div>
-
-                                </td>
-
-
-                                <td>
-                                    {{ run.created_at|datetime12 }}
-                                </td>
-
-
-                                <td>
-
-                                    {% if run.status|lower == "completed" %}
-
-                                        <span class="status completed">
-                                            COMPLETED
-                                        </span>
-
-                                    {% else %}
-
-                                        <span class="status other">
-                                            {{ run.status|upper }}
-                                        </span>
-
-                                    {% endif %}
-
-                                </td>
-
-                            </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
+    <!-- ANALYSIS ARCHIVE TABLE -->
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <p class="page-eyebrow" style="margin-bottom: 4px;">Analysis Archive</p>
+                <h2 class="panel-title">Analysis history</h2>
             </div>
 
-        {% else %}
+            <div class="no-print" style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                {% if runs %}
+                    <div class="search-wrap" style="min-width: 210px;">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <input type="search" id="reportSearchInput" class="field-control" placeholder="Filter by dataset name...">
+                    </div>
+                {% endif %}
+                <span class="badge">{{ total_scans }} saved reports</span>
+            </div>
+        </div>
 
-            <div class="empty-state">
-
-                <div class="empty-icon">📊</div>
-
-                <h3 style="color:#eaf1ff;font-size:16px;">
-                    No Reports Available
-                </h3>
-
-                <p class="muted">
-                    Your completed dataset analyses will
-                    automatically appear here.
-                </p>
-
-                <div style="margin-top:18px;">
-
-                    <a
-                        href="{{ url_for('analysis') }}"
-                        class="primary-link"
-                    >
+        <div class="panel-body">
+            {% if runs %}
+                <div class="data-table-wrap">
+                    <table class="data-table" id="reportsTable" data-sortable>
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort-type="text">Dataset <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="number">Total Records <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="number">Review Candidates <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="number">Candidate Rate <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="text">Date <span class="sort-indicator">⇅</span></th>
+                                <th>Status</th>
+                                <th class="no-print">Report</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for run in runs %}
+                                {% set record_count = run.total_records or 0 %}
+                                {% set threat_count = run.threats_detected or 0 %}
+                                {% set threat_rate = (threat_count / record_count * 100) if record_count else 0 %}
+                                <tr class="report-row"
+                                    data-filename="{{ run.filename|lower }}"
+                                    data-display-name="{{ run.filename }}"
+                                    data-run-id="{{ run.id }}"
+                                    data-records="{{ record_count }}"
+                                    data-threats="{{ threat_count }}"
+                                    data-rate="{{ '%.2f'|format(threat_rate) }}"
+                                    data-date="{{ run.created_at|datetime12 }}"
+                                    data-status="{{ run.status|upper }}">
+                                    <td data-sort-value="{{ run.filename }}">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <span class="kpi-icon" style="width: 30px; height: 30px;" aria-hidden="true">
+                                                <svg viewBox="0 0 24 24" fill="none" style="width: 15px; height: 15px;">
+                                                    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                                    <path d="M14 3v5h5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                                </svg>
+                                            </span>
+                                            <div>
+                                                <div style="font-weight: 600; color: var(--text-heading); overflow-wrap: anywhere;">{{ run.filename }}</div>
+                                                <div class="mono" style="font-size: 11px; color: var(--text-muted);">Run #{{ run.id }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="mono" data-sort-value="{{ record_count }}">{{ "{:,}".format(record_count) }}</td>
+                                    <td class="mono" data-sort-value="{{ threat_count }}" style="color: var(--danger-text); font-weight: 600;">
+                                        {{ "{:,}".format(threat_count) }}
+                                    </td>
+                                    <td data-sort-value="{{ '%.4f'|format(threat_rate) }}" style="min-width: 135px;">
+                                        <div style="display: flex; align-items: center; gap: 10px;">
+                                            <span class="mono" style="font-size: 12px; min-width: 52px;">{{ "%.2f"|format(threat_rate) }}%</span>
+                                            <div class="progress-bar-track" style="flex: 1;">
+                                                <div class="progress-bar-fill danger" style="width: {{ [threat_rate, 100]|min }}%;"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="white-space: nowrap; color: var(--text-secondary);">{{ run.created_at|datetime12 }}</td>
+                                    <td>
+                                        {% if run.status|lower == "completed" %}
+                                            <span class="badge badge-completed">COMPLETED</span>
+                                        {% else %}
+                                            <span class="badge badge-open">{{ run.status|upper }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="no-print">
+                                        <button type="button" class="btn btn-sm inspect-report-btn">Summary</button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M8.5 15.5v-3M12 15.5v-6.5M15.5 15.5v-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="empty-state-title">No Reports Available</div>
+                    <p class="empty-state-copy">
+                        Your completed dataset analyses will automatically appear here.
+                    </p>
+                    <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-sm">
                         Start First Analysis →
                     </a>
-
                 </div>
-
-            </div>
-
-        {% endif %}
-
+            {% endif %}
+        </div>
     </section>
 
-
-    <!-- OVERALL INSIGHTS -->
-
+    <!-- METHODOLOGY DISCLOSURE -->
     <section class="panel">
-
-        <div class="page-heading">
-
-            <div>
-                <p class="eyebrow">PERFORMANCE OVERVIEW</p>
-                <h2>Classification summary</h2>
-            </div>
-
+        <div class="panel-body" style="display: flex; align-items: flex-start; gap: 12px;">
+            <span class="kpi-icon" style="flex-shrink: 0;" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 10.5v5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="12" cy="7.8" r="0.8" fill="currentColor"/>
+                </svg>
+            </span>
+            <p style="margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">
+                Reports summarize multiclass model classifications across saved runs. Totals are cumulative,
+                repeated uploads count as separate runs, and model classifications are provisional screening leads rather than independently verified incidents.
+            </p>
         </div>
-
-
-        <div class="insight-grid">
-
-            <div class="insight-card">
-
-                <h3>Attack-classification rate</h3>
-
-                <div style="font-size:27px;font-weight:800;color:#fb7185;margin-bottom:12px;">
-                    {{ "%.2f"|format(overall_rate) }}%
-                </div>
-
-                <div style="height:8px;background:#2b405f;border-radius:20px;overflow:hidden;">
-
-                    <div
-                        style="height:100%;width:{{ [overall_rate,100]|min }}%;background:#fb7185;border-radius:20px;"
-                    ></div>
-
-                </div>
-
-                <p style="margin-top:12px;">
-                    Share of records classified into an attack category across saved runs.
-                </p>
-
-            </div>
-
-
-            <div class="insight-card">
-
-                <h3>Analysis coverage</h3>
-
-                <div style="font-size:27px;font-weight:800;color:#60a5fa;margin-bottom:12px;">
-                    {{ "{:,}".format(total_records.value) }}
-                </div>
-
-                <p>
-                    Total network-flow records processed
-                    across {{ total_scans }} saved analysis runs.
-                </p>
-
-                <p style="margin-top:12px;">
-                    These totals are cumulative. If the same
-                    dataset is uploaded more than once, each
-                    saved run contributes to the totals.
-                </p>
-
-            </div>
-
-        </div>
-
-        <p class="muted" style="margin:18px 0 0;">
-            Reports summarize multiclass model classifications. Totals are cumulative,
-            repeated uploads count as separate runs, and classifications are not
-            independently verified incidents.
-        </p>
-
     </section>
 
 </div>
 
+<!-- RUN REPORT SUMMARY MODAL -->
+<div class="cs-backdrop" id="reportSummaryModal" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+    <div class="cs-modal">
+        <div class="cs-modal-header">
+            <div>
+                <h3 id="reportModalTitle">Run Summary Report</h3>
+                <div id="reportModalSub" class="mono" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;"></div>
+            </div>
+            <button type="button" class="cs-modal-close" id="reportModalClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="cs-modal-body" style="display: grid; gap: 14px;">
+            <div class="detail-grid" id="reportModalGrid"></div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <a href="{{ url_for('analysis') }}" class="btn btn-primary btn-sm">Run New Analysis</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if runs %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("reportSearchInput");
+    const rows = Array.from(document.querySelectorAll(".report-row"));
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            const q = searchInput.value.trim().toLowerCase();
+            rows.forEach(function (row) {
+                const name = row.dataset.filename || "";
+                row.style.display = !q || name.includes(q) ? "" : "none";
+            });
+        });
+    }
+
+    document.getElementById("printReportBtn")?.addEventListener("click", function () {
+        window.print();
+    });
+
+    const exportBtn = document.getElementById("exportReportsCsvBtn");
+    if (exportBtn && window.CyberShieldUI) {
+        exportBtn.addEventListener("click", function () {
+            const headers = ["Run ID", "Dataset", "Total Records", "Review Candidates", "Candidate Rate (%)", "Date", "Status"];
+            const csvRows = rows
+                .filter(function (r) { return r.style.display !== "none"; })
+                .map(function (r) {
+                    return [
+                        "#" + r.dataset.runId,
+                        r.dataset.displayName,
+                        r.dataset.records,
+                        r.dataset.threats,
+                        r.dataset.rate,
+                        r.dataset.date,
+                        r.dataset.status
+                    ];
+                });
+            window.CyberShieldUI.exportCsv("cybershield_reports.csv", headers, csvRows);
+        });
+    }
+
+    // Run Summary Modal
+    const modal = document.getElementById("reportSummaryModal");
+    const modalSub = document.getElementById("reportModalSub");
+    const modalGrid = document.getElementById("reportModalGrid");
+    const modalClose = document.getElementById("reportModalClose");
+
+    rows.forEach(function (row) {
+        row.querySelector(".inspect-report-btn")?.addEventListener("click", function () {
+            if (!modal || !modalGrid) return;
+            const total = Number(row.dataset.records || 0);
+            const threats = Number(row.dataset.threats || 0);
+            const below = Math.max(0, total - threats);
+
+            modalSub.textContent = "Run #" + row.dataset.runId + " · " + row.dataset.date;
+            modalGrid.innerHTML = "";
+            [
+                ["Dataset File", row.dataset.displayName],
+                ["Run Status", row.dataset.status],
+                ["Records Screened", total.toLocaleString()],
+                ["Review Candidates", threats.toLocaleString()],
+                ["Below Threshold", below.toLocaleString()],
+                ["Candidate Share", row.dataset.rate + "%"]
+            ].forEach(function ([lbl, val]) {
+                const cell = document.createElement("div");
+                cell.className = "detail-cell";
+                const s = document.createElement("span");
+                s.textContent = lbl;
+                const st = document.createElement("strong");
+                st.className = "mono";
+                st.textContent = val;
+                cell.appendChild(s);
+                cell.appendChild(st);
+                modalGrid.appendChild(cell);
+            });
+            modal.classList.add("active");
+        });
+    });
+
+    modalClose?.addEventListener("click", function () { modal.classList.remove("active"); });
+    modal?.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("active"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") modal?.classList.remove("active"); });
+
+    // Executive SVG Chart
+    const svg = document.getElementById("reportsBarChart");
+    const tooltip = document.getElementById("reportChartTooltip");
+    if (svg) {
+        const sample = rows.slice(0, 10).reverse();
+        const svgNS = "http://www.w3.org/2000/svg";
+        const width = 560;
+        const height = 190;
+        const padLeft = 36;
+        const padBottom = 26;
+        const padTop = 14;
+        const plotH = height - padTop - padBottom;
+        const plotW = width - padLeft - 12;
+        const count = sample.length || 1;
+        const slotW = plotW / count;
+        const barW = Math.min(34, slotW * 0.52);
+
+        [0, 50, 100].forEach(function (pct) {
+            const y = padTop + plotH - (pct / 100) * plotH;
+            const line = document.createElementNS(svgNS, "line");
+            line.setAttribute("x1", padLeft);
+            line.setAttribute("x2", width - 8);
+            line.setAttribute("y1", y);
+            line.setAttribute("y2", y);
+            line.setAttribute("stroke", "var(--border-subtle)");
+            line.setAttribute("stroke-dasharray", pct === 0 ? "" : "3 3");
+            svg.appendChild(line);
+
+            const label = document.createElementNS(svgNS, "text");
+            label.setAttribute("x", padLeft - 6);
+            label.setAttribute("y", y + 3.5);
+            label.setAttribute("text-anchor", "end");
+            label.setAttribute("fill", "var(--text-muted)");
+            label.setAttribute("font-size", "10");
+            label.textContent = pct + "%";
+            svg.appendChild(label);
+        });
+
+        sample.forEach(function (row, i) {
+            const rate = Math.min(100, Math.max(0, parseFloat(row.dataset.rate) || 0));
+            const barH = Math.max(4, (rate / 100) * plotH);
+            const x = padLeft + i * slotW + (slotW - barW) / 2;
+            const y = padTop + plotH - barH;
+            const runId = row.dataset.runId;
+
+            const rect = document.createElementNS(svgNS, "rect");
+            rect.setAttribute("x", x);
+            rect.setAttribute("y", y);
+            rect.setAttribute("width", barW);
+            rect.setAttribute("height", barH);
+            rect.setAttribute("rx", "4");
+            rect.setAttribute("fill", rate >= 50 ? "var(--danger)" : rate >= 15 ? "var(--warning)" : "var(--accent)");
+            rect.style.cursor = "pointer";
+            rect.style.transition = "opacity 0.14s ease";
+
+            rect.addEventListener("mouseenter", function () {
+                rect.setAttribute("opacity", "0.78");
+                if (tooltip) {
+                    tooltip.textContent = "Run #" + runId + ": " + rate.toFixed(2) + "% (" + Number(row.dataset.threats).toLocaleString() + " / " + Number(row.dataset.records).toLocaleString() + ")";
+                }
+            });
+            rect.addEventListener("mouseleave", function () {
+                rect.setAttribute("opacity", "1");
+            });
+
+            svg.appendChild(rect);
+
+            const xLabel = document.createElementNS(svgNS, "text");
+            xLabel.setAttribute("x", x + barW / 2);
+            xLabel.setAttribute("y", height - 7);
+            xLabel.setAttribute("text-anchor", "middle");
+            xLabel.setAttribute("fill", "var(--text-secondary)");
+            xLabel.setAttribute("font-size", "10");
+            xLabel.textContent = "#" + runId;
+            svg.appendChild(xLabel);
+        });
+    }
+});
+</script>
+{% endif %}
 {% endblock %}

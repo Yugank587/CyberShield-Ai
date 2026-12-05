@@ -1,697 +1,167 @@
 {% extends "base.html" %}
 
 {% block title %}Dashboard | CyberShield AI{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
 
 {% block content %}
-<style>
-.dashboard {
-    --dash-panel: #111d30;
-    --dash-panel-raised: #15243a;
-    --dash-border: #293b55;
-    --dash-border-soft: rgba(148, 163, 184, .14);
-    --dash-text: #f1f5f9;
-    --dash-muted: #9aabc1;
-    --dash-subtle: #71839b;
-    --dash-blue: #79aaff;
-    --dash-green: #7de0a0;
-    --dash-amber: #f4c66e;
-    --dash-red: #ff939d;
-
-    max-width: 1440px;
-    margin: 0 auto;
-    display: grid;
-    gap: 24px;
-    color: var(--dash-text);
-}
-
-.dashboard *,
-.dashboard *::before,
-.dashboard *::after {
-    box-sizing: border-box;
-}
-
-.dashboard-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-}
-
-.dashboard-heading {
-    min-width: 0;
-}
-
-.dashboard-eyebrow {
-    margin: 0 0 8px;
-    color: var(--dash-blue);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.35px;
-    text-transform: uppercase;
-}
-
-.dashboard-title {
-    margin: 0;
-    color: #f8fafc;
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: 760;
-    letter-spacing: -.8px;
-    line-height: 1.15;
-}
-
-.dashboard-description {
-    max-width: 660px;
-    margin: 9px 0 0;
-    color: var(--dash-muted);
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-.dashboard-actions {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 10px;
-}
-
-.dashboard-button {
-    min-height: 42px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 0 15px;
-    border: 1px solid var(--dash-border);
-    border-radius: 9px;
-    color: #dce8f8;
-    background: var(--dash-panel);
-    font-size: 12px;
-    font-weight: 720;
-    text-decoration: none;
-    transition: background .18s ease, border-color .18s ease, transform .18s ease;
-}
-
-.dashboard-button:hover {
-    border-color: #47658c;
-    background: var(--dash-panel-raised);
-    color: #fff;
-    transform: translateY(-1px);
-}
-
-.dashboard-button.primary {
-    border-color: #3974d4;
-    background: #2563b9;
-    color: #fff;
-}
-
-.dashboard-button.primary:hover {
-    border-color: #5791eb;
-    background: #2e73ce;
-}
-
-.dashboard-button svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.metric-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.metric-card {
-    min-width: 0;
-    padding: 19px 20px;
-    border: 1px solid var(--dash-border);
-    border-radius: 12px;
-    background: linear-gradient(145deg, #121f33, #0e192b);
-}
-
-.metric-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.metric-label {
-    color: var(--dash-muted);
-    font-size: 12px;
-    font-weight: 680;
-}
-
-.metric-icon {
-    width: 35px;
-    height: 35px;
-    flex: 0 0 auto;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(121, 170, 255, .16);
-    border-radius: 9px;
-    background: rgba(59, 130, 246, .10);
-    color: var(--dash-blue);
-}
-
-.metric-card.warning .metric-icon {
-    border-color: rgba(244, 198, 110, .18);
-    background: rgba(245, 158, 11, .09);
-    color: var(--dash-amber);
-}
-
-.metric-card.danger .metric-icon {
-    border-color: rgba(255, 147, 157, .18);
-    background: rgba(239, 68, 68, .09);
-    color: var(--dash-red);
-}
-
-.metric-card.success .metric-icon {
-    border-color: rgba(125, 224, 160, .18);
-    background: rgba(34, 197, 94, .08);
-    color: var(--dash-green);
-}
-
-.metric-icon svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.metric-value {
-    margin-top: 16px;
-    color: #f8fafc;
-    font-size: 30px;
-    font-weight: 760;
-    letter-spacing: -.65px;
-    line-height: 1;
-    overflow-wrap: anywhere;
-}
-
-.metric-value.status-value {
-    font-size: 23px;
-    letter-spacing: -.3px;
-}
-
-.metric-caption {
-    margin-top: 8px;
-    color: var(--dash-subtle);
-    font-size: 11px;
-    line-height: 1.45;
-}
-
-.content-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(310px, .85fr);
-    gap: 16px;
-}
-
-.dashboard-panel {
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--dash-border);
-    border-radius: 12px;
-    background: linear-gradient(145deg, #111d30, #0e192a);
-}
-
-.panel-heading {
-    min-height: 69px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 16px 19px;
-    border-bottom: 1px solid var(--dash-border-soft);
-}
-
-.panel-title {
-    margin: 0;
-    color: #f1f5f9;
-    font-size: 15px;
-    font-weight: 730;
-    line-height: 1.35;
-}
-
-.panel-description {
-    margin: 4px 0 0;
-    color: var(--dash-subtle);
-    font-size: 11px;
-    line-height: 1.4;
-}
-
-.panel-link {
-    flex: 0 0 auto;
-    color: var(--dash-blue);
-    font-size: 11px;
-    font-weight: 720;
-    text-decoration: none;
-}
-
-.panel-link:hover {
-    color: #b4d0ff;
-}
-
-.panel-body {
-    padding: 18px 19px;
-}
-
-.latest-analysis {
-    display: grid;
-    gap: 17px;
-}
-
-.latest-file {
-    min-width: 0;
-}
-
-.latest-file-label {
-    margin-bottom: 6px;
-    color: var(--dash-subtle);
-    font-size: 10px;
-    font-weight: 760;
-    letter-spacing: .75px;
-    text-transform: uppercase;
-}
-
-.latest-file-name {
-    color: #e8eff9;
-    font-size: 14px;
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.latest-file-date {
-    margin-top: 5px;
-    color: var(--dash-muted);
-    font-size: 11px;
-}
-
-.analysis-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.analysis-stat {
-    min-width: 0;
-    padding: 13px 14px;
-    border: 1px solid var(--dash-border-soft);
-    border-radius: 9px;
-    background: rgba(7, 17, 31, .35);
-}
-
-.analysis-stat-value {
-    color: #f1f5f9;
-    font-size: 21px;
-    font-weight: 740;
-    letter-spacing: -.35px;
-    line-height: 1.15;
-}
-
-.analysis-stat-value.threat-value {
-    color: var(--dash-red);
-}
-
-.analysis-stat-label {
-    margin-top: 5px;
-    color: var(--dash-subtle);
-    font-size: 10px;
-    line-height: 1.4;
-}
-
-.monitor-state {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border: 1px solid rgba(148, 163, 184, .18);
-    border-radius: 99px;
-    background: rgba(148, 163, 184, .07);
-    color: #bdc9d8;
-    font-size: 10px;
-    font-weight: 760;
-    white-space: nowrap;
-}
-
-.monitor-state.running {
-    border-color: rgba(125, 224, 160, .22);
-    background: rgba(34, 197, 94, .08);
-    color: var(--dash-green);
-}
-
-.monitor-state-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-}
-
-.monitor-summary {
-    margin: 0;
-    color: var(--dash-muted);
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.monitor-stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.monitor-stat {
-    padding: 12px 13px;
-    border: 1px solid var(--dash-border-soft);
-    border-radius: 9px;
-    background: rgba(7, 17, 31, .35);
-}
-
-.monitor-stat-label {
-    color: var(--dash-subtle);
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.monitor-stat-value {
-    margin-top: 5px;
-    color: #e8eff9;
-    font-size: 17px;
-    font-weight: 730;
-    overflow-wrap: anywhere;
-}
-
-.monitor-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 15px;
-    border-top: 1px solid var(--dash-border-soft);
-}
-
-.model-state {
-    color: var(--dash-muted);
-    font-size: 11px;
-}
-
-.model-state strong {
-    color: #e4edf8;
-    font-weight: 700;
-}
-
-.events-panel .panel-body {
-    padding-top: 8px;
-    padding-bottom: 8px;
-}
-
-.event-list {
-    display: grid;
-}
-
-.event-item {
-    min-width: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 16px;
-    padding: 13px 2px;
-    border-bottom: 1px solid var(--dash-border-soft);
-}
-
-.event-item:last-child {
-    border-bottom: 0;
-}
-
-.event-title {
-    color: #e7eef8;
-    font-size: 12px;
-    font-weight: 680;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-.event-time {
-    margin-top: 4px;
-    color: var(--dash-subtle);
-    font-size: 10px;
-}
-
-.severity-badge {
-    padding: 5px 8px;
-    border: 1px solid rgba(148, 163, 184, .18);
-    border-radius: 6px;
-    background: rgba(148, 163, 184, .07);
-    color: #bdc9d8;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: .45px;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.severity-badge.critical,
-.severity-badge.high {
-    border-color: rgba(255, 147, 157, .2);
-    background: rgba(239, 68, 68, .08);
-    color: var(--dash-red);
-}
-
-.severity-badge.medium {
-    border-color: rgba(244, 198, 110, .2);
-    background: rgba(245, 158, 11, .08);
-    color: var(--dash-amber);
-}
-
-.empty-state {
-    padding: 24px 12px;
-    text-align: center;
-}
-
-.empty-state-title {
-    color: #dce6f3;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.empty-state-copy {
-    max-width: 430px;
-    margin: 6px auto 14px;
-    color: var(--dash-subtle);
-    font-size: 11px;
-    line-height: 1.5;
-}
-
-.empty-state .dashboard-button {
-    min-height: 36px;
-    font-size: 11px;
-}
-
-@media (max-width: 1050px) {
-    .metric-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .content-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media (max-width: 680px) {
-    .dashboard {
-        gap: 18px;
-    }
-
-    .dashboard-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    .dashboard-actions {
-        width: 100%;
-    }
-
-    .dashboard-button {
-        flex: 1 1 0;
-        padding: 0 11px;
-    }
-
-    .metric-grid {
-        gap: 10px;
-    }
-
-    .metric-card {
-        padding: 15px;
-    }
-
-    .metric-value {
-        font-size: 26px;
-    }
-
-    .panel-heading,
-    .panel-body {
-        padding-right: 15px;
-        padding-left: 15px;
-    }
-}
-
-@media (max-width: 420px) {
-    .metric-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .dashboard-actions {
-        flex-direction: column;
-    }
-
-    .dashboard-button {
-        width: 100%;
-    }
-
-    .analysis-stats,
-    .monitor-stats {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
-
-<main class="dashboard">
-    <header class="dashboard-header">
-        <div class="dashboard-heading">
-            <p class="dashboard-eyebrow">Security operations</p>
-            <h1 class="dashboard-title">Dashboard</h1>
-            <p class="dashboard-description">
-                Welcome back, {{ current_user.username }}. Review detections,
-                monitor capture activity, and continue an investigation.
+<div class="page-stack">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+        <div class="page-heading">
+            <p class="page-eyebrow">Security Operations</p>
+            <h1 class="page-title">Dashboard</h1>
+            <p class="page-subtitle">
+                Welcome back, {{ current_user.username }}. Review screening activity,
+                inspect capture telemetry, and triage queued alerts.
             </p>
         </div>
 
-        <div class="dashboard-actions">
-            <a class="dashboard-button" href="{{ url_for('monitor') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3 12h4l3-8 4 16 3-8h4"/>
+        <div class="page-actions">
+            <a class="btn" href="{{ url_for('monitor') }}">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 12l4.5-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
                 </svg>
                 Live monitor
             </a>
-            <a class="dashboard-button primary" href="{{ url_for('analysis') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3v12m0 0 4-4m-4 4-4-4"/>
-                    <path d="M5 17v3h14v-3"/>
+            <a class="btn btn-primary" href="{{ url_for('analysis') }}">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 4v11m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M4.5 16.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
                 </svg>
                 Analyze flows
             </a>
         </div>
     </header>
 
-    <section class="metric-grid" aria-label="Security overview">
-        <article class="metric-card">
-            <div class="metric-top">
-                <span class="metric-label">Analysis runs</span>
-                <span class="metric-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M8 4h8l3 3v13H5V4z"/>
-                        <path d="M8 4v5h8V4M8 14h8m-8 3h6"/>
+    <!-- KPI OVERVIEW -->
+    <section class="kpi-grid" aria-label="Security overview">
+        <a class="kpi-card is-clickable" href="{{ url_for('reports') }}">
+            <div class="kpi-top">
+                <span class="kpi-label">Analysis runs</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M14 3v5h5M8.5 13.5h7M8.5 17h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                 </span>
             </div>
-            <div class="metric-value">{{ total_analyses }}</div>
-            <div class="metric-caption">Network-flow datasets analyzed</div>
-        </article>
+            <div class="kpi-value">{{ total_analyses }}</div>
+            <div class="kpi-caption">Network-flow datasets analyzed</div>
+        </a>
 
-        <article class="metric-card danger">
-            <div class="metric-top">
-                <span class="metric-label">Review candidates</span>
-                <span class="metric-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 3 21 19H3L12 3z"/>
-                        <path d="M12 9v4m0 3h.01"/>
+        <a class="kpi-card danger is-clickable" href="{{ url_for('analysis') }}">
+            <div class="kpi-top">
+                <span class="kpi-label">Review candidates</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3.5l8 14.5H4L12 3.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M12 9.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="12" cy="15.8" r="0.8" fill="currentColor"/>
                     </svg>
                 </span>
             </div>
-            <div class="metric-value">{{ "{:,}".format(total_threats) }}</div>
-            <div class="metric-caption">Provisional raw-score candidates; investigate before treating as incidents</div>
-        </article>
+            <div class="kpi-value">{{ "{:,}".format(total_threats) }}</div>
+            <div class="kpi-caption">Provisional raw-score candidates; investigate before treating as incidents</div>
+        </a>
 
-        <article class="metric-card warning">
-            <div class="metric-top">
-                <span class="metric-label">Open critical alerts</span>
-                <span class="metric-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-                        <path d="M10 21h4"/>
+        <a class="kpi-card warning is-clickable" href="{{ url_for('alerts') }}">
+            <div class="kpi-top">
+                <span class="kpi-label">Open critical alerts</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 9h17c0-1-2.5-2.5-2.5-9z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M10.2 20.5a2 2 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                 </span>
             </div>
-            <div class="metric-value">{{ critical_alerts }}</div>
-            <div class="metric-caption">Require review in the alerts queue</div>
-        </article>
+            <div class="kpi-value">{{ critical_alerts }}</div>
+            <div class="kpi-caption">Require review in the alerts queue</div>
+        </a>
 
-        <article class="metric-card success">
-            <div class="metric-top">
-                <span class="metric-label">Detection model</span>
-                <span class="metric-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 3 20 7v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/>
-                        <path d="m9 12 2 2 4-4"/>
+        <a class="kpi-card {{ 'success' if model_ready else 'danger' }} is-clickable" href="{{ url_for('analysis') }}">
+            <div class="kpi-top">
+                <span class="kpi-label">Detection model</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M9.2 12.1l2 2 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
             </div>
-            <div class="metric-value status-value">
+            <div class="kpi-value" style="font-size: 22px;">
                 {% if model_ready %}Ready{% else %}Unavailable{% endif %}
             </div>
-            <div class="metric-caption">Model file status, not a measure of detection accuracy</div>
-        </article>
+            <div class="kpi-caption">Model file status, not a measure of detection accuracy</div>
+        </a>
     </section>
 
-    <section class="content-grid" aria-label="Current operations">
-        <article class="dashboard-panel">
-            <div class="panel-heading">
+    <!-- MAIN OPERATIONS GRID -->
+    <section class="dash-grid" aria-label="Current operations">
+
+        <!-- LATEST ANALYSIS PANEL -->
+        <article class="panel">
+            <div class="panel-head">
                 <div>
                     <h2 class="panel-title">Latest analysis</h2>
-                    <p class="panel-description">Most recent dataset run</p>
+                    <p class="panel-desc">Most recent dataset screening run</p>
                 </div>
-                <a class="panel-link" href="{{ url_for('analysis') }}">Open analysis</a>
+                <a class="panel-link" href="{{ url_for('analysis') }}">Open analysis →</a>
             </div>
             <div class="panel-body">
                 {% if latest_run %}
-                    <div class="latest-analysis">
-                        <div class="latest-file">
-                            <div class="latest-file-label">File analyzed</div>
-                            <div class="latest-file-name">{{ latest_run.filename }}</div>
-                            <div class="latest-file-date">
-                                {{ latest_run.created_at | datetime12 }}
+                    {% set latest_rate = (latest_run.threats_detected / latest_run.total_records * 100) if latest_run.total_records else 0 %}
+                    <div style="display: grid; gap: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+                            <div style="min-width: 0;">
+                                <div class="substat-label" style="text-transform: uppercase; letter-spacing: 0.06em;">File analyzed</div>
+                                <div style="font-size: 15.5px; font-weight: 600; color: var(--text-heading); margin-top: 4px; overflow-wrap: anywhere;">
+                                    {{ latest_run.filename }}
+                                </div>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">
+                                    {{ latest_run.created_at | datetime12 }}
+                                </div>
+                            </div>
+                            <span class="badge badge-completed">{{ latest_run.status | upper }}</span>
+                        </div>
+
+                        <div class="dash-subgrid">
+                            <div class="substat-box">
+                                <div class="substat-label">Flow records analyzed</div>
+                                <div class="substat-val">{{ "{:,}".format(latest_run.total_records) }}</div>
+                            </div>
+                            <div class="substat-box">
+                                <div class="substat-label">Review candidates</div>
+                                <div class="substat-val danger">{{ "{:,}".format(latest_run.threats_detected) }}</div>
                             </div>
                         </div>
-                        <div class="analysis-stats">
-                            <div class="analysis-stat">
-                                <div class="analysis-stat-value">
-                                    {{ "{:,}".format(latest_run.total_records) }}
-                                </div>
-                                <div class="analysis-stat-label">Flow records analyzed</div>
+
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px;">
+                                <span>Candidate share</span>
+                                <strong class="mono">{{ "%.2f"|format(latest_rate) }}%</strong>
                             </div>
-                            <div class="analysis-stat">
-                                <div class="analysis-stat-value threat-value">
-                                    {{ "{:,}".format(latest_run.threats_detected) }}
-                                </div>
-                                <div class="analysis-stat-label">Review candidates</div>
+                            <div class="progress-bar-track">
+                                <div class="progress-bar-fill danger" style="width: {{ [latest_rate, 100]|min }}%;"></div>
                             </div>
                         </div>
                     </div>
                 {% else %}
                     <div class="empty-state">
+                        <div class="empty-state-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M12 17v-5m-2.5 2.5L12 12l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
                         <div class="empty-state-title">No analysis runs yet</div>
                         <p class="empty-state-copy">
                             Upload a structured flow dataset to review model
                             classifications and representative records.
                         </p>
-                        <a class="dashboard-button primary" href="{{ url_for('analysis') }}">
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('analysis') }}">
                             Start an analysis
                         </a>
                     </div>
@@ -699,79 +169,109 @@
             </div>
         </article>
 
-        <article class="dashboard-panel">
-            <div class="panel-heading">
+        <!-- LIVE MONITOR PANEL -->
+        <article class="panel">
+            <div class="panel-head">
                 <div>
                     <h2 class="panel-title">Live monitor</h2>
-                    <p class="panel-description">Packet capture status for your session</p>
+                    <p class="panel-desc">Packet capture status for your session</p>
                 </div>
-                <span class="monitor-state{% if monitor_state.running %} running{% endif %}">
-                    <span class="monitor-state-dot" aria-hidden="true"></span>
-                    {% if monitor_state.running %}Capturing{% else %}Idle{% endif %}
+                <span class="status-pill {{ 'running' if monitor_state.running else '' }}" id="dashMonitorPill">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="dashMonitorStateText">{% if monitor_state.running %}Capturing{% else %}Idle{% endif %}</span>
                 </span>
             </div>
             <div class="panel-body">
-                <div class="latest-analysis">
-                    <p class="monitor-summary">
+                <div style="display: grid; gap: 16px;">
+                    <p style="margin: 0; font-size: 13px; color: var(--text-secondary);" id="dashMonitorSummary">
                         {% if monitor_state.running %}
                             Capture is active on the selected interface.
                         {% else %}
                             Capture is not running. Start it from the Live Monitor page when ready.
                         {% endif %}
                     </p>
-                    <div class="monitor-stats">
-                        <div class="monitor-stat">
-                            <div class="monitor-stat-label">Packets captured</div>
-                            <div class="monitor-stat-value">
+
+                    <div class="dash-subgrid">
+                        <div class="substat-box">
+                            <div class="substat-label">Packets captured</div>
+                            <div class="substat-val" id="dashPackets">
                                 {{ "{:,}".format(monitor_state.packet_count) }}
                             </div>
                         </div>
-                        <div class="monitor-stat">
-                            <div class="monitor-stat-label">Flows analyzed</div>
-                            <div class="monitor-stat-value">
+                        <div class="substat-box">
+                            <div class="substat-label">Flows analyzed</div>
+                            <div class="substat-val" id="dashFlows">
                                 {{ "{:,}".format(monitor_state.flows_analyzed) }}
                             </div>
                         </div>
                     </div>
-                    <div class="monitor-footer">
-                        <span class="model-state">
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--border-subtle); flex-wrap: wrap;">
+                        <span style="font-size: 12px; color: var(--text-secondary);">
                             Detection model:
-                            <strong>{% if model_ready %}Ready{% else %}Unavailable{% endif %}</strong>
+                            <strong style="color: var(--text-heading);">{% if model_ready %}Ready{% else %}Unavailable{% endif %}</strong>
                         </span>
-                        <a class="panel-link" href="{{ url_for('monitor') }}">
-                            Open monitor
-                        </a>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <button type="button" class="btn btn-sm" id="dashRefreshMonitorBtn" title="Sync latest monitor telemetry">
+                                Refresh
+                            </button>
+                            <a class="panel-link" href="{{ url_for('monitor') }}">
+                                Open monitor →
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </article>
+
     </section>
 
-    <section class="dashboard-panel events-panel" aria-label="Recent security events">
-        <div class="panel-heading">
+    <!-- RECENT ALERTS PANEL -->
+    <section class="panel" aria-label="Recent security events">
+        <div class="panel-head">
             <div>
                 <h2 class="panel-title">Recent alerts</h2>
-                <p class="panel-description">Latest events requiring investigation</p>
+                <p class="panel-desc">Latest events requiring investigation — click any row to inspect details</p>
             </div>
-            <a class="panel-link" href="{{ url_for('alerts') }}">View all alerts</a>
+            <a class="panel-link" href="{{ url_for('alerts') }}">View all alerts →</a>
         </div>
-        <div class="panel-body">
+        <div class="panel-body" style="padding-top: 6px; padding-bottom: 6px;">
             {% if recent_alerts %}
-                <div class="event-list">
+                <div class="event-feed">
                     {% for alert in recent_alerts %}
-                        <div class="event-item">
-                            <div>
-                                <div class="event-title">{{ alert.title }}</div>
-                                <div class="event-time">{{ alert.created_at | datetime12 }}</div>
+                        <div class="event-feed-item"
+                             role="button"
+                             tabindex="0"
+                             style="cursor: pointer;"
+                             data-dash-alert
+                             data-title="{{ alert.title }}"
+                             data-severity="{{ alert.severity|lower }}"
+                             data-status="{{ alert.status|lower }}"
+                             data-source="{{ alert.source or 'Dataset analysis' }}"
+                             data-time="{{ alert.created_at | datetime12 }}"
+                             data-description="{{ alert.description or 'No additional description available.' }}">
+                            <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+                                <span class="severity-stripe {{ alert.severity | lower }}" aria-hidden="true"></span>
+                                <div style="min-width: 0;">
+                                    <div class="event-feed-title">{{ alert.title }}</div>
+                                    <div class="event-feed-meta">{{ alert.created_at | datetime12 }} · {{ alert.source or 'Dataset analysis' }}</div>
+                                </div>
                             </div>
-                            <span class="severity-badge {{ alert.severity | lower }}">
-                                {{ alert.severity }}
-                            </span>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                                <span class="badge badge-{{ alert.severity | lower }}">{{ alert.severity }}</span>
+                                <span class="badge badge-{{ alert.status | lower }}">{{ alert.status }}</span>
+                            </div>
                         </div>
                     {% endfor %}
                 </div>
             {% else %}
                 <div class="empty-state">
+                    <div class="empty-state-icon success" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2.5L4.5 5.8v5.5c0 4.9 3.2 9.4 7.5 10.7 4.3-1.3 7.5-5.8 7.5-10.7V5.8L12 2.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            <path d="M9.2 12.1l2 2 3.8-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
                     <div class="empty-state-title">No alerts to review</div>
                     <p class="empty-state-copy">
                         New model-generated alerts will appear here after analysis or live monitoring.
@@ -780,5 +280,108 @@
             {% endif %}
         </div>
     </section>
-</main>
+
+</div>
+
+<!-- DASHBOARD ALERT QUICK-INSPECT MODAL -->
+<div class="cs-backdrop" id="dashAlertModal" role="dialog" aria-modal="true" aria-labelledby="dashAlertModalTitle">
+    <div class="cs-modal">
+        <div class="cs-modal-header">
+            <h3 id="dashAlertModalTitle">Alert Details</h3>
+            <button type="button" class="cs-modal-close" id="dashAlertModalClose" aria-label="Close">&times;</button>
+        </div>
+        <div class="cs-modal-body" style="display: grid; gap: 14px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="dashAlertBadges"></div>
+            <div style="font-size: 12.5px; color: var(--text-muted);" id="dashAlertMeta"></div>
+            <pre id="dashAlertDesc" style="margin: 0; padding: 14px; border-radius: 8px; background: var(--surface-substat); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap; max-height: 300px; overflow-y: auto;"></pre>
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <a href="{{ url_for('alerts') }}" class="btn btn-primary btn-sm">Open Alerts Queue →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const refreshBtn = document.getElementById("dashRefreshMonitorBtn");
+    const pill = document.getElementById("dashMonitorPill");
+    const stateText = document.getElementById("dashMonitorStateText");
+    const summaryEl = document.getElementById("dashMonitorSummary");
+    const packetsEl = document.getElementById("dashPackets");
+    const flowsEl = document.getElementById("dashFlows");
+
+    async function syncMonitorCard() {
+        if (!refreshBtn) return;
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "Syncing...";
+        try {
+            const resp = await fetch("{{ url_for('monitor_status') }}", { cache: "no-store" });
+            if (resp.ok) {
+                const data = await resp.json();
+                if (data.success && data.monitor) {
+                    const m = data.monitor;
+                    const running = Boolean(m.running);
+                    pill.classList.toggle("running", running);
+                    stateText.textContent = running ? "Capturing" : "Idle";
+                    summaryEl.textContent = running
+                        ? "Capture is active on the selected interface."
+                        : "Capture is not running. Start it from the Live Monitor page when ready.";
+                    packetsEl.textContent = Number(m.packet_count || 0).toLocaleString("en-IN");
+                    flowsEl.textContent = Number(m.flows_analyzed || 0).toLocaleString("en-IN");
+                }
+            }
+        } catch (err) {
+            // Silent ignore on manual poll
+        } finally {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = "Refresh";
+        }
+    }
+
+    if (refreshBtn) {
+        refreshBtn.addEventListener("click", syncMonitorCard);
+    }
+
+    const modal = document.getElementById("dashAlertModal");
+    const modalClose = document.getElementById("dashAlertModalClose");
+    const modalTitle = document.getElementById("dashAlertModalTitle");
+    const modalBadges = document.getElementById("dashAlertBadges");
+    const modalMeta = document.getElementById("dashAlertMeta");
+    const modalDesc = document.getElementById("dashAlertDesc");
+
+    function openAlertPreview(el) {
+        if (!modal) return;
+        modalTitle.textContent = el.dataset.title || "Alert Details";
+        modalMeta.textContent = (el.dataset.time || "") + " · " + (el.dataset.source || "");
+        modalDesc.textContent = el.dataset.description || "";
+        modalBadges.innerHTML = "";
+
+        const sev = document.createElement("span");
+        sev.className = "badge badge-" + (el.dataset.severity || "medium");
+        sev.textContent = el.dataset.severity || "medium";
+
+        const st = document.createElement("span");
+        st.className = "badge badge-" + (el.dataset.status || "open");
+        st.textContent = el.dataset.status || "open";
+
+        modalBadges.appendChild(sev);
+        modalBadges.appendChild(st);
+        modal.classList.add("active");
+    }
+
+    document.querySelectorAll("[data-dash-alert]").forEach(function (item) {
+        item.addEventListener("click", function () { openAlertPreview(item); });
+        item.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openAlertPreview(item);
+            }
+        });
+    });
+
+    modalClose?.addEventListener("click", function () { modal.classList.remove("active"); });
+    modal?.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("active"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") modal?.classList.remove("active"); });
+});
+</script>
 {% endblock %}

@@ -1,1827 +1,616 @@
 {% extends "base.html" %}
 
 {% block title %}Live Monitor | CyberShield AI{% endblock %}
+{% block page_name %}Live Monitor{% endblock %}
 
 {% block content %}
-
-<style>
-/* ==========================================
-   CYBERSHIELD AI - LIVE MONITOR
-   PHASE 3: LIVE CAPTURE + FLOW + ML
-========================================== */
-
-.monitor-page {
-    color: #eaf1ff;
-    max-width: 1440px;
-    margin: 0 auto;
-}
-
-.monitor-page * {
-    box-sizing: border-box;
-}
-
-.monitor-heading {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 24px;
-}
-
-.monitor-eyebrow {
-    margin: 0 0 9px;
-    color: #60a5fa;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.35px;
-    text-transform: uppercase;
-}
-
-.monitor-heading h1 {
-    margin: 0 0 9px;
-    color: #f8fafc;
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: 750;
-    letter-spacing: -.65px;
-}
-
-.monitor-heading p {
-    max-width: 760px;
-    margin: 0;
-    color: #94a3b8;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.monitor-status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border: 1px solid #334766;
-    border-radius: 999px;
-    background: rgba(17, 29, 51, .82);
-    color: #a9bad2;
-    font-size: 11px;
-    font-weight: 750;
-    white-space: nowrap;
-}
-
-.monitor-status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #64748b;
-}
-
-.monitor-status-pill.running {
-    border-color: rgba(74, 222, 128, .35);
-    color: #86efac;
-}
-
-.monitor-status-pill.running .monitor-status-dot {
-    background: #4ade80;
-    box-shadow: 0 0 0 5px rgba(74, 222, 128, .10);
-}
-
-.monitor-status-pill.stopped .monitor-status-dot {
-    background: #64748b;
-}
-
-.monitor-status-pill.stopped {
-    border-color: #334766;
-    color: #a9bad2;
-}
-
-/* CONTROL PANEL */
-
-.monitor-control {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px;
-    flex-wrap: wrap;
-    padding: 22px;
-    margin-bottom: 18px;
-    background:
-        radial-gradient(circle at top right, rgba(37, 99, 235, .12), transparent 38%),
-        linear-gradient(145deg, #111d30, #0e192a);
-    border: 1px solid #293b55;
-    border-radius: 12px;
-}
-
-.monitor-control-copy h2 {
-    margin: 0 0 7px;
-    color: #f1f5f9;
-    font-size: 18px;
-}
-
-.monitor-control-copy p {
-    margin: 0;
-    color: #94a3b8;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.monitor-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.monitor-btn {
-    min-width: 135px;
-    padding: 11px 18px;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 760;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.monitor-btn.start {
-    background: #2563eb;
-    color: white;
-}
-
-.monitor-btn.start:hover {
-    background: #3b82f6;
-}
-
-.monitor-btn.stop {
-    background: rgba(239, 68, 68, .08);
-    border-color: rgba(248, 113, 113, .30);
-    color: #fca5a5;
-}
-
-.monitor-btn.stop:hover {
-    background: #dc2626;
-    border-color: #dc2626;
-    color: white;
-}
-
-.monitor-btn:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-
-.monitor-btn:focus-visible,
-.monitor-interface-select:focus-visible {
-    outline: 2px solid #60a5fa;
-    outline-offset: 3px;
-}
-
-/* STATS */
-
-.monitor-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-}
-
-.monitor-stat {
-    min-width: 0;
-    padding: 20px;
-    background: linear-gradient(145deg, #111d30, #0e192a);
-    border: 1px solid #293b55;
-    border-radius: 12px;
-}
-
-.monitor-stat-label {
-    color: #94a3b8;
-    font-size: 10px;
-    font-weight: 760;
-    letter-spacing: .85px;
-    text-transform: uppercase;
-}
-
-.monitor-stat-value {
-    margin-top: 12px;
-    color: #f8fafc;
-    font-size: 28px;
-    font-weight: 800;
-    letter-spacing: -.5px;
-    line-height: 1.1;
-}
-
-.monitor-interface-select {
-    width: 100%;
-    margin-top: 11px;
-    padding: 9px 10px;
-    border: 1px solid #405875;
-    border-radius: 8px;
-    background: #0b1425;
-    color: #f8fafc;
-    font-size: 12px;
-}
-
-.monitor-interface-select:disabled {
-    opacity: .7;
-}
-
-.monitor-stat-sub {
-    margin-top: 5px;
-    color: #8194b1;
-    font-size: 10px;
-    line-height: 1.45;
-}
-
-/* PANELS */
-
-.monitor-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, .6fr);
-    gap: 18px;
-}
-
-.monitor-panel {
-    min-width: 0;
-    padding: 22px;
-    background: linear-gradient(145deg, #111d30, #0e192a);
-    border: 1px solid #293b55;
-    border-radius: 12px;
-}
-
-.monitor-panel h2 {
-    margin: 0 0 8px;
-    color: #f1f5f9;
-    font-size: 18px;
-}
-
-.monitor-panel-description {
-    margin: 0 0 17px;
-    color: #94a3b8;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.monitor-message {
-    padding: 15px;
-    border: 1px solid #2a4163;
-    border-radius: 9px;
-    background: rgba(37, 99, 235, .06);
-    color: #a9caff;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.monitor-empty {
-    padding: 30px 15px;
-    text-align: center;
-    border: 1px dashed #304564;
-    border-radius: 9px;
-    color: #64748b;
-    font-size: 11px;
-    line-height: 1.7;
-}
-
-/* ACTIVITY */
-
-.activity-list {
-    width: 100%;
-    overflow: hidden;
-}
-
-.activity-item {
-    display: grid;
-    grid-template-columns:
-        155px
-        75px
-        minmax(0, 1fr);
-
-    gap: 18px;
-    align-items: start;
-
-    width: 100%;
-    padding: 15px 20px;
-
-    border-bottom: 1px solid rgba(30, 41, 59, .7);
-}
-
-.activity-item:last-child {
-    border-bottom: none;
-}
-
-.activity-time {
-    min-width: 0;
-    color: #64748b;
-    font-size: 9px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.activity-protocol {
-    color: #60a5fa;
-    font-size: 9px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-.activity-summary {
-    min-width: 0;
-    max-width: 100%;
-    color: #cbd5e1;
-    font-size: 10px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-.monitor-info-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-}
-
-.monitor-info-row {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(43, 64, 95, .55);
-}
-
-.monitor-info-row:last-child {
-    border-bottom: none;
-}
-
-.monitor-info-label {
-    color: #8194b1;
-    font-size: 10px;
-}
-
-.monitor-info-value {
-    color: #dbeafe;
-    font-size: 10px;
-    font-weight: 700;
-    text-align: right;
-    overflow-wrap: anywhere;
-}
-
-.monitor-phase {
-    margin-top: 18px;
-    padding: 15px;
-    border: 1px solid rgba(96, 165, 250, .20);
-    border-radius: 9px;
-    background: rgba(37, 99, 235, .05);
-}
-
-.monitor-phase-title {
-    margin-bottom: 8px;
-    color: #60a5fa;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-.monitor-phase p {
-    margin: 0;
-    color: #8194b1;
-    font-size: 10px;
-    line-height: 1.7;
-}
-
-/* ML DIAGNOSTICS */
-
-.monitor-diagnostics {
-    margin-bottom: 18px;
-    padding: 22px;
-    background: linear-gradient(145deg, #111d30, #0e192a);
-    border: 1px solid #293b55;
-    border-radius: 12px;
-}
-
-.monitor-diagnostics-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 16px;
-}
-
-.monitor-diagnostics-header h2 {
-    margin: 0;
-    color: #f1f5f9;
-    font-size: 18px;
-}
-
-.monitor-diagnostics-header p {
-    max-width: 850px;
-    margin: 6px 0 0;
-    color: #94a3b8;
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.monitor-diagnostics-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.monitor-diagnostic-card {
-    min-width: 0;
-    padding: 14px;
-    background: rgba(7, 17, 31, .45);
-    border: 1px solid #293b55;
-    border-radius: 10px;
-}
-
-.monitor-diagnostic-label {
-    color: #8194b1;
-    font-size: 9px;
-    font-weight: 750;
-    letter-spacing: .6px;
-    text-transform: uppercase;
-}
-
-.monitor-diagnostic-value {
-    margin-top: 8px;
-    color: #f8fafc;
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: -.35px;
-    overflow-wrap: anywhere;
-}
-
-.monitor-diagnostic-value.good {
-    color: #86efac;
-}
-
-.monitor-diagnostic-value.warn {
-    color: #fbbf24;
-}
-
-.monitor-diagnostic-sub {
-    margin-top: 4px;
-    color: #8194b1;
-    font-size: 10px;
-    line-height: 1.4;
-}
-
-.monitor-last-prediction {
-    margin-top: 14px;
-    color: #94a3b8;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-.monitor-last-prediction strong {
-    color: #dbeafe;
-    font-weight: 700;
-}
-
-.monitor-error {
-    display: none;
-    margin-top: 12px;
-    padding: 11px 14px;
-    border: 1px solid rgba(248, 113, 113, .30);
-    border-radius: 8px;
-    background: rgba(239, 68, 68, .08);
-    color: #fca5a5;
-    font-size: 11px;
-    line-height: 1.6;
-}
-
-@media (max-width: 900px) {
-    .monitor-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .monitor-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .monitor-diagnostics-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 650px) {
-    .activity-item {
-        grid-template-columns: 1fr;
-        gap: 6px;
-    }
-
-    .activity-time {
-        white-space: normal;
-    }
-}
-
-@media (max-width: 520px) {
-    .monitor-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .monitor-heading h1 {
-        font-size: 25px;
-    }
-
-    .monitor-diagnostics-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .monitor-control {
-        align-items: stretch;
-    }
-
-    .monitor-buttons {
-        width: 100%;
-    }
-
-    .monitor-btn {
-        flex: 1;
-    }
-}
-</style>
-
-
-<div class="monitor-page">
-
-    <!-- PAGE HEADING -->
-
-    <div class="monitor-heading">
-
-        <div>
-            <p class="monitor-eyebrow">SECURITY OPERATIONS / NETWORK SENSOR</p>
-
-            <h1>Live monitor</h1>
-
-            <p>
+<div class="page-stack">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+        <div class="page-heading">
+            <p class="page-eyebrow">Security Operations / Network Sensor</p>
+            <h1 class="page-title">Live monitor</h1>
+            <p class="page-subtitle">
                 Review packet capture, flow processing, and model output in real time.
                 Attack classifications are investigation leads, not confirmed incidents.
             </p>
         </div>
 
-        <div
-            id="statusPill"
-            class="monitor-status-pill {{ 'running' if monitor.running else 'stopped' }}"
-            role="status"
-            aria-live="polite"
-        >
-            <span class="monitor-status-dot"></span>
+        <div id="statusPill"
+             class="status-pill {{ 'running' if monitor.running else 'stopped' }}"
+             role="status"
+             aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
             <span id="statusText">{{ "CAPTURING" if monitor.running else "IDLE" }}</span>
         </div>
+    </header>
 
-    </div>
+    <!-- CAPTURE CONTROL BAR -->
+    <section class="panel">
+        <div class="panel-body" style="display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;">
+            <div style="min-width: 240px; flex: 1;">
+                <h2 class="panel-title">Capture control</h2>
+                <p id="controlMessage" style="margin: 5px 0 0; font-size: 13px; color: var(--text-secondary);">
+                    {{ monitor.message }}
+                </p>
+            </div>
 
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <button type="button"
+                        id="startButton"
+                        class="btn btn-primary"
+                        {% if monitor.running %}disabled{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 5.5l11 6.5-11 6.5V5.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                    </svg>
+                    Start capture
+                </button>
 
-    <!-- MONITOR CONTROL -->
-
-    <section class="monitor-control">
-
-        <div class="monitor-control-copy">
-
-            <h2>Capture control</h2>
-
-            <p id="controlMessage">
-                {{ monitor.message }}
-            </p>
-
+                <button type="button"
+                        id="stopButton"
+                        class="btn btn-danger"
+                        {% if not monitor.running %}disabled{% endif %}>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="currentColor"/>
+                    </svg>
+                    Stop capture
+                </button>
+            </div>
         </div>
-
-
-        <div class="monitor-buttons">
-
-            <button
-                type="button"
-                id="startButton"
-                class="monitor-btn start"
-                {% if monitor.running %}disabled{% endif %}
-            >
-                Start capture
-            </button>
-
-            <button
-                type="button"
-                id="stopButton"
-                class="monitor-btn stop"
-                {% if not monitor.running %}disabled{% endif %}
-            >
-                Stop capture
-            </button>
-
-        </div>
-
     </section>
 
-
-    <!-- STATS -->
-
-    <section class="monitor-stats">
-
-        <div class="monitor-stat">
-
-            <div class="monitor-stat-label">
-                Packets Captured
+    <!-- LIVE TRAFFIC STATS -->
+    <section class="kpi-grid">
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Packets Captured</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M3.5 12h4l2.5-6.5 4 13 2.5-6.5h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
             </div>
+            <div class="kpi-value" id="packetCount">0</div>
+            <div class="kpi-caption">Live Scapy capture</div>
+        </article>
 
-            <div
-                class="monitor-stat-value"
-                id="packetCount"
-            >
-                0
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Traffic Volume</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="4" y="4" width="16" height="16" rx="2" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M8.5 15.5v-3M12 15.5v-6.5M15.5 15.5v-4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
             </div>
+            <div class="kpi-value" id="byteCount">0 B</div>
+            <div class="kpi-caption">Live bytes observed</div>
+        </article>
 
-            <div class="monitor-stat-sub">
-                Live Scapy capture
+        <article class="kpi-card warning">
+            <div class="kpi-top">
+                <span class="kpi-label">Review candidates</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M12 3.5l8 14.5H4L12 3.5z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M12 9.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="12" cy="15.8" r="0.8" fill="currentColor"/>
+                    </svg>
+                </span>
             </div>
+            <div class="kpi-value" id="eventCount">0</div>
+            <div class="kpi-caption">Raw attack-score screening; verify before action</div>
+        </article>
 
-        </div>
-
-
-        <div class="monitor-stat">
-
-            <div class="monitor-stat-label">
-                Traffic Volume
+        <article class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-label">Network Interface</span>
+                <span class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <rect x="4" y="5" width="16" height="14" rx="2" fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M8 10h8M8 14h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                </span>
             </div>
-
-            <div
-                class="monitor-stat-value"
-                id="byteCount"
-            >
-                0 B
-            </div>
-
-            <div class="monitor-stat-sub">
-                Live bytes
-            </div>
-
-        </div>
-
-
-        <div class="monitor-stat">
-
-            <div class="monitor-stat-label">
-                Review candidates
-            </div>
-
-            <div
-                class="monitor-stat-value"
-                id="eventCount"
-            >
-                0
-            </div>
-
-            <div class="monitor-stat-sub">
-                Raw attack-score screening; verify before action
-            </div>
-
-        </div>
-
-
-        <div class="monitor-stat">
-
-            <div class="monitor-stat-label">
-                Interface
-            </div>
-
-            <select
-                class="monitor-interface-select"
-                id="interfaceSelect"
-                aria-label="Network interface"
-                {% if monitor.running or not interfaces %}disabled{% endif %}
-            >
+            <select class="field-control"
+                    id="interfaceSelect"
+                    aria-label="Network interface"
+                    style="margin-top: 10px;"
+                    {% if monitor.running or not interfaces %}disabled{% endif %}>
                 {% if interfaces %}
                     {% for interface in interfaces %}
-                    <option
-                        value="{{ interface.value }}"
-                        {% if interface.value == monitor.interface or (monitor.interface == "Not selected" and interface.value == default_interface) %}selected{% endif %}
-                    >
-                        {{ interface.label }}
-                    </option>
+                        <option value="{{ interface.value }}"
+                                {% if interface.value == monitor.interface or (monitor.interface == "Not selected" and interface.value == default_interface) %}selected{% endif %}>
+                            {{ interface.label }}
+                        </option>
                     {% endfor %}
                 {% else %}
                     <option value="">No capture interfaces found</option>
                 {% endif %}
             </select>
-
-            <div class="monitor-stat-sub">
-                Choose the adapter carrying the traffic to monitor
-            </div>
-
-        </div>
-
+            <div class="kpi-caption">Choose the adapter carrying traffic to monitor</div>
+        </article>
     </section>
 
-
-    <!-- ML DIAGNOSTICS -->
-
-    <section class="monitor-diagnostics">
-
-        <div class="monitor-diagnostics-header">
-
+    <!-- REAL-TIME TRAFFIC TELEMETRY CHART & ML DIAGNOSTICS -->
+    <section class="panel">
+        <div class="panel-head">
             <div>
-
-                <h2>
-                    Flow and model diagnostics
-                </h2>
-
-                <p>
-                    Shows whether live flows are reaching the existing
-                    CyberShield model. Prediction scores are uncalibrated and
-                    live flow features are experimental approximations.
-                    Review begins at {{ "%.0f"|format(review_score_threshold * 100) }}%
-                    aggregate attack score; higher-score alerts begin at
-                    {{ "%.0f"|format(higher_score_threshold * 100) }}%.
+                <h2 class="panel-title">Flow and model diagnostics</h2>
+                <p class="panel-desc">
+                    Shows whether live flows are reaching the existing CyberShield model. Prediction scores are uncalibrated and live flow features are experimental approximations.
+                    Review begins at {{ "%.0f"|format(review_score_threshold * 100) }}% aggregate attack score; higher-score alerts begin at {{ "%.0f"|format(higher_score_threshold * 100) }}%.
                     These thresholds are provisional, not calibrated probabilities.
                 </p>
-
             </div>
-
+            <span class="status-pill info" id="telemetryRateBadge">0 pkts / poll</span>
         </div>
 
-
-        <div class="monitor-diagnostics-grid">
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Flows Observed
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value"
-                    id="flowsObserved"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Unique TCP/UDP flows
-                </div>
-
+        <div class="panel-body" style="display: grid; gap: 16px;">
+            <div class="telemetry-chart-box">
+                <canvas id="telemetryChart" aria-label="Real-time packet rate sparkline"></canvas>
             </div>
 
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Flows Analyzed
+            <div class="monitor-diag-grid">
+                <div class="diag-card">
+                    <div class="diag-label">Flows Observed</div>
+                    <div class="diag-value" id="flowsObserved">0</div>
+                    <div class="diag-sub">Unique TCP/UDP flows</div>
                 </div>
 
-                <div
-                    class="monitor-diagnostic-value"
-                    id="flowsAnalyzed"
-                >
-                    0
+                <div class="diag-card">
+                    <div class="diag-label">Flows Analyzed</div>
+                    <div class="diag-value" id="flowsAnalyzed">0</div>
+                    <div class="diag-sub">ML inference runs</div>
                 </div>
 
-                <div class="monitor-diagnostic-sub">
-                    ML inference runs
+                <div class="diag-card">
+                    <div class="diag-label">Below threshold</div>
+                    <div class="diag-value good" id="benignPredictions">0</div>
+                    <div class="diag-sub">Not flagged by screening</div>
                 </div>
 
+                <div class="diag-card">
+                    <div class="diag-label">Review candidates</div>
+                    <div class="diag-value warn" id="attackPredictions">0</div>
+                    <div class="diag-sub">Raw score above threshold</div>
+                </div>
+
+                <div class="diag-card">
+                    <div class="diag-label">Higher-score tier</div>
+                    <div class="diag-value warn" id="higherScorePredictions">0</div>
+                    <div class="diag-sub">Persistent alerts {{ "enabled" if model_alerts_enabled else "disabled pending validation" }}</div>
+                </div>
+
+                <div class="diag-card">
+                    <div class="diag-label">Inference backlog</div>
+                    <div class="diag-value" id="inferenceQueuePending">0</div>
+                    <div class="diag-sub">Queued / processing</div>
+                </div>
+
+                <div class="diag-card">
+                    <div class="diag-label">Dropped jobs</div>
+                    <div class="diag-value warn" id="inferenceQueueDropped">0</div>
+                    <div class="diag-sub">Queue full drops</div>
+                </div>
+
+                <div class="diag-card">
+                    <div class="diag-label">Inference Errors</div>
+                    <div class="diag-value" id="inferenceErrors">0</div>
+                    <div class="diag-sub">Model/feature errors</div>
+                </div>
+
+                <div class="diag-card">
+                    <div class="diag-label">Model Features</div>
+                    <div class="diag-value" id="modelFeatures">0</div>
+                    <div class="diag-sub">Expected live features</div>
+                </div>
             </div>
 
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Below threshold
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value good"
-                    id="benignPredictions"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Not flagged by the screening policy
-                </div>
-
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--surface-substat); font-size: 13px;">
+                <span style="color: var(--text-secondary);">
+                    Most recent model output:
+                    <strong id="lastPrediction" class="mono" style="color: var(--accent-text); margin-left: 6px;">Not analyzed yet</strong>
+                </span>
             </div>
 
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Review candidates
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value warn"
-                    id="attackPredictions"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Raw score above screening threshold
-                </div>
-
-            </div>
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Higher-score candidates
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value warn"
-                    id="higherScorePredictions"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Persistent alerts
-                    {{ "enabled" if model_alerts_enabled else "disabled pending validation" }}
-                </div>
-
-            </div>
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Inference backlog
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value"
-                    id="inferenceQueuePending"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Queued or currently processing
-                </div>
-
-            </div>
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Dropped inference jobs
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value warn"
-                    id="inferenceQueueDropped"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Queue full; inspect processing capacity
-                </div>
-
-            </div>
-
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Inference Errors
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value"
-                    id="inferenceErrors"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Model/feature errors
-                </div>
-
-            </div>
-
-
-            <div class="monitor-diagnostic-card">
-
-                <div class="monitor-diagnostic-label">
-                    Model Features
-                </div>
-
-                <div
-                    class="monitor-diagnostic-value"
-                    id="modelFeatures"
-                >
-                    0
-                </div>
-
-                <div class="monitor-diagnostic-sub">
-                    Expected live feature count
-                </div>
-
-            </div>
-
+            <div id="monitorError" class="notice error" style="display: none; margin-bottom: 0;"></div>
         </div>
-
-
-        <div class="monitor-last-prediction">
-            Most recent model output:
-            <strong id="lastPrediction">
-                Not analyzed yet
-            </strong>
-
-        </div>
-
-
-        <div
-            id="monitorError"
-            class="monitor-error"
-        ></div>
-
     </section>
 
+    <!-- ACTIVITY STREAM & SESSION INFO -->
+    <div class="dash-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Monitor Activity</h2>
+                    <p class="panel-desc">Recent packets observed by the live capture engine</p>
+                </div>
 
-    <!-- MAIN PANELS -->
-
-    <div class="monitor-grid">
-
-        <!-- ACTIVITY -->
-
-        <section class="monitor-panel">
-
-            <h2>
-                Monitor Activity
-            </h2>
-
-            <p class="monitor-panel-description">
-                Recent packets observed by the live capture engine.
-            </p>
-
-            <div
-                id="activityArea"
-                class="monitor-message"
-            >
-                {{ monitor.message }}
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="pill-tabs" role="group" aria-label="Protocol filter">
+                        <button type="button" class="pill-tab active" data-proto-filter="ALL">All</button>
+                        <button type="button" class="pill-tab" data-proto-filter="TCP">TCP</button>
+                        <button type="button" class="pill-tab" data-proto-filter="UDP">UDP</button>
+                    </div>
+                    <button type="button" class="btn btn-sm" id="pauseStreamBtn">Pause Feed</button>
+                </div>
             </div>
 
+            <div class="panel-body" style="display: grid; gap: 12px;">
+                <div class="search-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                    <input type="text" id="activityFilterInput" class="field-control" placeholder="Filter live packets by IP, port, or message...">
+                </div>
+
+                <div id="activityArea" class="activity-stream" style="padding: 14px; color: var(--text-secondary); font-size: 13px;">
+                    {{ monitor.message }}
+                </div>
+            </div>
         </section>
 
-
-        <!-- INFORMATION -->
-
-        <section class="monitor-panel">
-
-            <h2>
-                Monitor Information
-            </h2>
-
-            <p class="monitor-panel-description">
-                Current capture configuration and inference state.
-            </p>
-
-
-            <div class="monitor-info-list">
-
-                <div class="monitor-info-row">
-
-                    <span class="monitor-info-label">
-                        Status
-                    </span>
-
-                    <span
-                        class="monitor-info-value"
-                        id="infoStatus"
-                    >
-                        Stopped
-                    </span>
-
+        <section class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2 class="panel-title">Monitor Information</h2>
+                    <p class="panel-desc">Current capture configuration and inference state</p>
                 </div>
-
-
-                <div class="monitor-info-row">
-
-                    <span class="monitor-info-label">
-                        Started
-                    </span>
-
-                    <span
-                        class="monitor-info-value"
-                        id="startedAt"
-                    >
-                        —
-                    </span>
-
-                </div>
-
-
-                <div class="monitor-info-row">
-
-                    <span class="monitor-info-label">
-                        Capture Engine
-                    </span>
-
-                    <span class="monitor-info-value">
-                        Scapy + Npcap
-                    </span>
-
-                </div>
-
-
-                <div class="monitor-info-row">
-
-                    <span class="monitor-info-label">
-                        ML Inference
-                    </span>
-
-                    <span class="monitor-info-value">
-                        On mature flows
-                    </span>
-
-                </div>
-
-                <div class="monitor-info-row">
-
-                    <span class="monitor-info-label">
-                        Persistent model alerts
-                    </span>
-
-                    <span class="monitor-info-value">
-                        {{ "Enabled" if model_alerts_enabled else "Disabled pending validation" }}
-                    </span>
-
-                </div>
-
             </div>
 
-
-            <div class="monitor-phase">
-
-                <div class="monitor-phase-title">
-                    Live flow processing
+            <div class="panel-body" style="display: grid; gap: 16px;">
+                <div style="display: flex; flex-direction: column;">
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px;">
+                        <span style="color: var(--text-muted);">Status</span>
+                        <strong id="infoStatus" style="color: var(--text-heading);">Stopped</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px;">
+                        <span style="color: var(--text-muted);">Started</span>
+                        <strong id="startedAt" style="color: var(--text-heading);">—</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px;">
+                        <span style="color: var(--text-muted);">Capture Engine</span>
+                        <strong style="color: var(--text-heading);">Scapy + Npcap</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px;">
+                        <span style="color: var(--text-muted);">ML Inference</span>
+                        <strong style="color: var(--text-heading);">On mature flows</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 13px;">
+                        <span style="color: var(--text-muted);">Persistent alerts</span>
+                        <strong style="color: var(--text-heading);">{{ "Enabled" if model_alerts_enabled else "Disabled pending validation" }}</strong>
+                    </div>
                 </div>
 
-                <p>
-                    Scapy captures live packets through the selected adapter, aggregates
-                    TCP/UDP traffic into bidirectional flows, and periodically
-                    sends mature flow features to the existing CyberShield AI
-                    model. The diagnostic counters above show whether
-                    inference is active.
-                </p>
-
+                <div class="substat-box">
+                    <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 6px;">
+                        Live flow processing
+                    </div>
+                    <p style="margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.55;">
+                        Scapy captures live packets through the selected adapter, aggregates TCP/UDP traffic into bidirectional flows, and periodically sends mature flow features to the existing CyberShield AI model.
+                    </p>
+                </div>
             </div>
-
         </section>
-
     </div>
 
 </div>
 
-
-<!-- ==================================================
-     JAVASCRIPT
-     IMPORTANT:
-     This script is INSIDE the content block.
-     Do not move it into a separate scripts block.
-================================================== -->
-
 <script>
-
 "use strict";
 
-
-/* --------------------------------------------------
-   CSRF TOKEN
--------------------------------------------------- */
-
 const csrfToken = "{{ csrf_token() }}";
+const START_MONITOR_URL = "{{ url_for('start_monitor') }}";
+const STOP_MONITOR_URL = "{{ url_for('stop_monitor') }}";
+const MONITOR_STATUS_URL = "{{ url_for('monitor_status') }}";
 
-
-/* --------------------------------------------------
-   URLS GENERATED BY FLASK
--------------------------------------------------- */
-
-const START_MONITOR_URL =
-    "{{ url_for('start_monitor') }}";
-
-const STOP_MONITOR_URL =
-    "{{ url_for('stop_monitor') }}";
-
-const MONITOR_STATUS_URL =
-    "{{ url_for('monitor_status') }}";
-
-
-/* --------------------------------------------------
-   FORMAT BYTES
--------------------------------------------------- */
+let activeProtoFilter = "ALL";
+let streamPaused = false;
+let lastKnownMonitor = null;
+let prevPacketCount = null;
+const telemetryHistory = new Array(24).fill(0);
 
 function formatBytes(bytes) {
-
     bytes = Number(bytes || 0);
-
-    if (bytes < 1) {
-        return "0 B";
-    }
-
-    const units = [
-        "B",
-        "KB",
-        "MB",
-        "GB",
-        "TB"
-    ];
-
-    const index = Math.min(
-        Math.floor(
-            Math.log(bytes) / Math.log(1024)
-        ),
-        units.length - 1
-    );
-
-    return (
-        (bytes / Math.pow(1024, index))
-            .toFixed(2)
-        + " "
-        + units[index]
-    );
+    if (bytes < 1) return "0 B";
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+    return (bytes / Math.pow(1024, index)).toFixed(2) + " " + units[index];
 }
-
-
-/* --------------------------------------------------
-   FORMAT START TIME
--------------------------------------------------- */
 
 function formatStartedAt(value) {
-
-    if (!value) {
-        return "—";
-    }
-
+    if (!value) return "—";
     const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-        return value;
-    }
-
-    return date.toLocaleString(
-        "en-IN",
-        {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: true
-        }
-    );
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString("en-IN", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+    });
 }
-
-
-/* --------------------------------------------------
-   SHOW ERROR
--------------------------------------------------- */
 
 function showMonitorError(message) {
-
-    const errorBox =
-        document.getElementById("monitorError");
-
-    if (!errorBox) {
-        return;
-    }
-
-    errorBox.textContent =
-        message || "Unknown monitor error.";
-
-    errorBox.style.display = "block";
+    const errorBox = document.getElementById("monitorError");
+    if (!errorBox) return;
+    errorBox.textContent = message || "Unknown monitor error.";
+    errorBox.style.display = "flex";
 }
 
-
-/* --------------------------------------------------
-   CLEAR ERROR
--------------------------------------------------- */
-
 function clearMonitorError() {
-
-    const errorBox =
-        document.getElementById("monitorError");
-
-    if (!errorBox) {
-        return;
-    }
-
+    const errorBox = document.getElementById("monitorError");
+    if (!errorBox) return;
     errorBox.textContent = "";
     errorBox.style.display = "none";
 }
 
+function drawTelemetryChart() {
+    const canvas = document.getElementById("telemetryChart");
+    if (!canvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(110, Math.floor(rect.height));
 
-/* --------------------------------------------------
-   UPDATE MONITOR UI
--------------------------------------------------- */
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+    }
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const isDark = document.documentElement.dataset.theme === "dark";
+
+    ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(24, 24, 27, 0.08)";
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(function (frac) {
+        const y = Math.round(h * frac) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+    });
+
+    const maxVal = Math.max(10, ...telemetryHistory);
+    const padY = 12;
+    const plotH = h - padY * 2;
+    const stepX = w / (telemetryHistory.length - 1);
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, isDark ? "rgba(16, 185, 129, 0.30)" : "rgba(5, 150, 105, 0.18)");
+    grad.addColorStop(1, isDark ? "rgba(16, 185, 129, 0.0)" : "rgba(5, 150, 105, 0.0)");
+
+    ctx.beginPath();
+    telemetryHistory.forEach(function (val, idx) {
+        const x = idx * stepX;
+        const y = h - padY - (val / maxVal) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    telemetryHistory.forEach(function (val, idx) {
+        const x = idx * stepX;
+        const y = h - padY - (val / maxVal) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = isDark ? "#34d399" : "#059669";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+}
 
 function updateMonitorUI(monitor) {
+    if (!monitor) return;
+    lastKnownMonitor = monitor;
 
-    if (!monitor) {
-        return;
+    const running = Boolean(monitor.running);
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+    const interfaceSelect = document.getElementById("interfaceSelect");
+
+    statusPill.classList.toggle("running", running);
+    statusPill.classList.toggle("stopped", !running);
+    statusText.textContent = running ? "CAPTURING" : "IDLE";
+
+    startButton.disabled = running || !interfaceSelect.value;
+    stopButton.disabled = !running;
+    interfaceSelect.disabled = running || !interfaceSelect.value;
+
+    document.getElementById("controlMessage").textContent = monitor.message || "No monitor message.";
+
+    const pktTotal = Number(monitor.packet_count || 0);
+    document.getElementById("packetCount").textContent = pktTotal.toLocaleString("en-IN");
+    document.getElementById("byteCount").textContent = formatBytes(monitor.byte_count || 0);
+    document.getElementById("eventCount").textContent = Number(monitor.threat_count || 0).toLocaleString("en-IN");
+
+    if (monitor.interface && monitor.interface !== "Not selected") {
+        interfaceSelect.value = monitor.interface;
     }
 
-    const running =
-        Boolean(monitor.running);
+    const delta = prevPacketCount === null ? 0 : Math.max(0, pktTotal - prevPacketCount);
+    prevPacketCount = pktTotal;
+    telemetryHistory.push(delta);
+    if (telemetryHistory.length > 24) telemetryHistory.shift();
+    const rateBadge = document.getElementById("telemetryRateBadge");
+    if (rateBadge) rateBadge.textContent = delta + " pkts / poll";
+    drawTelemetryChart();
 
+    document.getElementById("flowsObserved").textContent = Number(monitor.flows_observed || 0).toLocaleString("en-IN");
+    document.getElementById("flowsAnalyzed").textContent = Number(monitor.flows_analyzed || 0).toLocaleString("en-IN");
+    document.getElementById("benignPredictions").textContent = Number(monitor.benign_predictions || 0).toLocaleString("en-IN");
+    document.getElementById("attackPredictions").textContent = Number(monitor.attack_predictions || 0).toLocaleString("en-IN");
+    document.getElementById("higherScorePredictions").textContent = Number(monitor.higher_score_predictions || 0).toLocaleString("en-IN");
+    document.getElementById("inferenceQueuePending").textContent = Number(monitor.inference_queue_pending || 0).toLocaleString("en-IN");
+    document.getElementById("inferenceQueueDropped").textContent = Number(monitor.inference_queue_dropped || 0).toLocaleString("en-IN");
+    document.getElementById("inferenceErrors").textContent = Number(monitor.inference_errors || 0).toLocaleString("en-IN");
+    document.getElementById("modelFeatures").textContent = Number(monitor.model_features || 0).toLocaleString("en-IN");
+    document.getElementById("lastPrediction").textContent = monitor.last_prediction || "Not analyzed yet";
 
-    const statusPill =
-        document.getElementById("statusPill");
+    document.getElementById("infoStatus").textContent = running ? "Running" : "Stopped";
+    document.getElementById("startedAt").textContent = formatStartedAt(monitor.started_at);
 
-    const statusText =
-        document.getElementById("statusText");
-
-    const startButton =
-        document.getElementById("startButton");
-
-    const stopButton =
-        document.getElementById("stopButton");
-
-    const interfaceSelect =
-        document.getElementById("interfaceSelect");
-
-
-    /* STATUS */
-
-    statusPill.classList.toggle(
-        "running",
-        running
-    );
-
-    statusPill.classList.toggle(
-        "stopped",
-        !running
-    );
-
-    statusText.textContent =
-        running
-            ? "CAPTURING"
-            : "IDLE";
-
-
-    /* BUTTONS */
-
-    startButton.disabled =
-        running || !interfaceSelect.value;
-
-    stopButton.disabled =
-        !running;
-
-    interfaceSelect.disabled =
-        running || !interfaceSelect.value;
-
-
-    /* CONTROL MESSAGE */
-
-    document.getElementById(
-        "controlMessage"
-    ).textContent =
-        monitor.message ||
-        "No monitor message.";
-
-
-    /* PACKETS */
-
-    document.getElementById(
-        "packetCount"
-    ).textContent =
-        Number(
-            monitor.packet_count || 0
-        ).toLocaleString("en-IN");
-
-
-    /* BYTES */
-
-    document.getElementById(
-        "byteCount"
-    ).textContent =
-        formatBytes(
-            monitor.byte_count || 0
-        );
-
-
-    /* THREATS */
-
-    document.getElementById(
-        "eventCount"
-    ).textContent =
-        Number(
-            monitor.threat_count || 0
-        ).toLocaleString("en-IN");
-
-
-    /* INTERFACE */
-
-    if (
-        monitor.interface &&
-        monitor.interface !== "Not selected"
-    ) {
-        interfaceSelect.value =
-            monitor.interface;
+    if (!streamPaused) {
+        updateActivity(monitor);
     }
-
-
-    /* FLOWS OBSERVED */
-
-    document.getElementById(
-        "flowsObserved"
-    ).textContent =
-        Number(
-            monitor.flows_observed || 0
-        ).toLocaleString("en-IN");
-
-
-    /* FLOWS ANALYZED */
-
-    document.getElementById(
-        "flowsAnalyzed"
-    ).textContent =
-        Number(
-            monitor.flows_analyzed || 0
-        ).toLocaleString("en-IN");
-
-
-    /* BENIGN */
-
-    document.getElementById(
-        "benignPredictions"
-    ).textContent =
-        Number(
-            monitor.benign_predictions || 0
-        ).toLocaleString("en-IN");
-
-
-    /* ATTACK */
-
-    document.getElementById(
-        "attackPredictions"
-    ).textContent =
-        Number(
-            monitor.attack_predictions || 0
-        ).toLocaleString("en-IN");
-
-    document.getElementById(
-        "higherScorePredictions"
-    ).textContent =
-        Number(
-            monitor.higher_score_predictions || 0
-        ).toLocaleString("en-IN");
-
-    document.getElementById(
-        "inferenceQueuePending"
-    ).textContent =
-        Number(
-            monitor.inference_queue_pending || 0
-        ).toLocaleString("en-IN");
-
-    document.getElementById(
-        "inferenceQueueDropped"
-    ).textContent =
-        Number(
-            monitor.inference_queue_dropped || 0
-        ).toLocaleString("en-IN");
-
-
-    /* INFERENCE ERRORS */
-
-    document.getElementById(
-        "inferenceErrors"
-    ).textContent =
-        Number(
-            monitor.inference_errors || 0
-        ).toLocaleString("en-IN");
-
-
-    /* MODEL FEATURES */
-
-    document.getElementById(
-        "modelFeatures"
-    ).textContent =
-        Number(
-            monitor.model_features || 0
-        ).toLocaleString("en-IN");
-
-
-    /* LAST PREDICTION */
-
-    document.getElementById(
-        "lastPrediction"
-    ).textContent =
-        monitor.last_prediction ||
-        "Not analyzed yet";
-
-
-    /* INFORMATION PANEL */
-
-    document.getElementById(
-        "infoStatus"
-    ).textContent =
-        running
-            ? "Running"
-            : "Stopped";
-
-
-    document.getElementById(
-        "startedAt"
-    ).textContent =
-        formatStartedAt(
-            monitor.started_at
-        );
-
-
-    /* ACTIVITY */
-
-    updateActivity(
-        monitor
-    );
 }
-
-
-/* --------------------------------------------------
-   UPDATE ACTIVITY
--------------------------------------------------- */
 
 function updateActivity(monitor) {
+    const activityArea = document.getElementById("activityArea");
+    if (!activityArea) return;
 
-    const activityArea =
-        document.getElementById(
-            "activityArea"
-        );
-
-    if (!activityArea) {
-        return;
-    }
-
-
-    let activity =
-        monitor.packet_activity;
-
-
-    if (!Array.isArray(activity)) {
-        activity = [];
-    }
-
+    let activity = Array.isArray(monitor.packet_activity) ? monitor.packet_activity : [];
+    const textQuery = (document.getElementById("activityFilterInput")?.value || "").trim().toLowerCase();
 
     if (activity.length === 0) {
-
-        activityArea.textContent =
-            monitor.running
-                ? "Monitor is running. Waiting for network packets..."
-                : "No live packets captured yet.";
-
+        activityArea.style.padding = "22px";
+        activityArea.textContent = monitor.running
+            ? "Monitor is running. Waiting for network packets..."
+            : "No live packets captured yet.";
         return;
     }
 
+    const filtered = activity.slice().reverse().filter(function (event) {
+        const proto = String(event.protocol || "PACKET").toUpperCase();
+        const msg = String(event.message || "").toLowerCase();
+        const matchesProto = activeProtoFilter === "ALL" || proto === activeProtoFilter;
+        const matchesText = !textQuery || proto.toLowerCase().includes(textQuery) || msg.includes(textQuery);
+        return matchesProto && matchesText;
+    });
 
-    const list =
-        document.createElement(
-            "div"
-        );
+    if (filtered.length === 0) {
+        activityArea.style.padding = "22px";
+        activityArea.textContent = "No packets match the active protocol or search filter.";
+        return;
+    }
 
-    list.className =
-        "activity-list";
-
-
-    activity
-        .slice()
-        .reverse()
-        .forEach(event => {
-
-            const item =
-                document.createElement(
-                    "div"
-                );
-
-            item.className =
-                "activity-item";
-
-
-            const time =
-                document.createElement(
-                    "div"
-                );
-
-            time.className =
-                "activity-time";
-
-            time.textContent =
-                event.time ||
-                "";
-
-
-            const protocol =
-                document.createElement(
-                    "div"
-                );
-
-            protocol.className =
-                "activity-protocol";
-
-            protocol.textContent =
-                event.protocol ||
-                "PACKET";
-
-
-            const summary =
-                document.createElement(
-                    "div"
-                );
-
-            summary.className =
-                "activity-summary";
-
-            summary.textContent =
-                event.message ||
-                "Packet captured";
-
-
-            item.appendChild(
-                time
-            );
-
-            item.appendChild(
-                protocol
-            );
-
-            item.appendChild(
-                summary
-            );
-
-            list.appendChild(
-                item
-            );
-        });
-
-
+    activityArea.style.padding = "0";
     activityArea.innerHTML = "";
 
-    activityArea.appendChild(
-        list
-    );
+    filtered.forEach(function (event) {
+        const item = document.createElement("div");
+        item.className = "activity-row";
+
+        const time = document.createElement("div");
+        time.className = "mono";
+        time.style.fontSize = "11.5px";
+        time.style.color = "var(--text-muted)";
+        time.textContent = event.time || "";
+
+        const protocol = document.createElement("div");
+        protocol.innerHTML = '<span class="badge badge-info" style="font-size: 10px;"></span>';
+        protocol.firstChild.textContent = event.protocol || "PACKET";
+
+        const summary = document.createElement("div");
+        summary.className = "mono";
+        summary.style.fontSize = "12px";
+        summary.style.color = "var(--text-primary)";
+        summary.style.overflowWrap = "anywhere";
+        summary.textContent = event.message || "Packet captured";
+
+        item.appendChild(time);
+        item.appendChild(protocol);
+        item.appendChild(summary);
+        activityArea.appendChild(item);
+    });
 }
 
-
-/* --------------------------------------------------
-   SEND START / STOP REQUEST
--------------------------------------------------- */
-
 async function sendMonitorAction(url) {
-
     clearMonitorError();
-
-
-    const startButton =
-        document.getElementById(
-            "startButton"
-        );
-
-    const stopButton =
-        document.getElementById(
-            "stopButton"
-        );
-
-
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
     startButton.disabled = true;
     stopButton.disabled = true;
 
-    const isStarting =
-        url === START_MONITOR_URL;
-
+    const isStarting = url === START_MONITOR_URL;
     const headers = {
         "X-CSRFToken": csrfToken,
         "X-Requested-With": "XMLHttpRequest"
     };
-
-    if (isStarting) {
-        headers["Content-Type"] =
-            "application/json";
-    }
-
+    if (isStarting) headers["Content-Type"] = "application/json";
 
     try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: headers,
+            body: isStarting ? JSON.stringify({ interface: document.getElementById("interfaceSelect").value }) : undefined
+        });
 
-        const response =
-            await fetch(
-                url,
-                {
-                    method: "POST",
-
-                    headers: headers,
-                    body: isStarting
-                        ? JSON.stringify({
-                            interface: document.getElementById(
-                                "interfaceSelect"
-                            ).value
-                        })
-                        : undefined
-                }
-            );
-
-
-        const contentType =
-            response.headers.get(
-                "content-type"
-            ) || "";
-
-
-        if (!contentType.includes(
-            "application/json"
-        )) {
-
-            const text =
-                await response.text();
-
-            throw new Error(
-                `Server returned a non-JSON response (${response.status}).`
-            );
+        const contentType = response.headers.get("content-type") || "";
+        if (!contentType.includes("application/json")) {
+            throw new Error(`Server returned a non-JSON response (${response.status}).`);
         }
 
-
-        const data =
-            await response.json();
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                data.message ||
-                `Request failed with HTTP ${response.status}.`
-            );
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || `Request failed with HTTP ${response.status}.`);
         }
 
-
-        if (!data.success) {
-
-            throw new Error(
-                data.message ||
-                "Monitor action failed."
-            );
-        }
-
-
-        updateMonitorUI(
-            data.monitor
-        );
-
-
+        updateMonitorUI(data.monitor);
     } catch (error) {
-
-        console.error(
-            "CyberShield Live Monitor error:",
-            error
-        );
-
-
-        showMonitorError(
-            error.message
-        );
-
-
-        /*
-         * Re-read the real server state.
-         * This prevents the UI from becoming stuck
-         * if the POST fails.
-         */
+        console.error("CyberShield Live Monitor error:", error);
+        showMonitorError(error.message);
         await refreshMonitorStatus();
-
     }
-
 }
-
-
-/* --------------------------------------------------
-   START MONITOR
--------------------------------------------------- */
-
-async function startMonitor() {
-
-    console.log(
-        "CyberShield: Start Monitor clicked"
-    );
-
-    await sendMonitorAction(
-        START_MONITOR_URL
-    );
-}
-
-
-/* --------------------------------------------------
-   STOP MONITOR
--------------------------------------------------- */
-
-async function stopMonitor() {
-
-    console.log(
-        "CyberShield: Stop Monitor clicked"
-    );
-
-    await sendMonitorAction(
-        STOP_MONITOR_URL
-    );
-}
-
-
-/* --------------------------------------------------
-   REFRESH STATUS
--------------------------------------------------- */
 
 async function refreshMonitorStatus() {
-
     try {
-
-        const response =
-            await fetch(
-                MONITOR_STATUS_URL,
-                {
-                    method: "GET",
-
-                    headers: {
-                        "X-Requested-With":
-                            "XMLHttpRequest"
-                    },
-
-                    cache: "no-store"
-                }
-            );
-
-
-        if (!response.ok) {
-            return;
+        const response = await fetch(MONITOR_STATUS_URL, {
+            method: "GET",
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            cache: "no-store"
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.success && data.monitor) {
+            updateMonitorUI(data.monitor);
         }
-
-
-        const data =
-            await response.json();
-
-
-        if (
-            data.success &&
-            data.monitor
-        ) {
-
-            updateMonitorUI(
-                data.monitor
-            );
-        }
-
-
     } catch (error) {
-
-        console.warn(
-            "Monitor status polling failed:",
-            error
-        );
-
+        console.warn("Monitor status polling failed:", error);
     }
 }
 
+document.getElementById("startButton").addEventListener("click", function () { sendMonitorAction(START_MONITOR_URL); });
+document.getElementById("stopButton").addEventListener("click", function () { sendMonitorAction(STOP_MONITOR_URL); });
 
-/* --------------------------------------------------
-   ATTACH BUTTON EVENTS
--------------------------------------------------- */
+document.querySelectorAll("[data-proto-filter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        document.querySelectorAll("[data-proto-filter]").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        activeProtoFilter = btn.dataset.protoFilter || "ALL";
+        if (lastKnownMonitor) updateActivity(lastKnownMonitor);
+    });
+});
 
-document
-    .getElementById("startButton")
-    .addEventListener(
-        "click",
-        startMonitor
-    );
+document.getElementById("activityFilterInput")?.addEventListener("input", function () {
+    if (lastKnownMonitor) updateActivity(lastKnownMonitor);
+});
 
+const pauseStreamBtn = document.getElementById("pauseStreamBtn");
+pauseStreamBtn?.addEventListener("click", function () {
+    streamPaused = !streamPaused;
+    pauseStreamBtn.textContent = streamPaused ? "Resume Feed" : "Pause Feed";
+    pauseStreamBtn.classList.toggle("btn-primary", streamPaused);
+    if (!streamPaused && lastKnownMonitor) updateActivity(lastKnownMonitor);
+});
 
-document
-    .getElementById("stopButton")
-    .addEventListener(
-        "click",
-        stopMonitor
-    );
+window.addEventListener("resize", drawTelemetryChart);
+document.addEventListener("cybershield:themechange", drawTelemetryChart);
 
-
-/* --------------------------------------------------
-   INITIAL SERVER STATE
--------------------------------------------------- */
-
-updateMonitorUI(
-    {{ monitor | tojson }}
-);
-
-
-/* --------------------------------------------------
-   POLL SERVER EVERY 2 SECONDS
--------------------------------------------------- */
-
-setInterval(
-    refreshMonitorStatus,
-    2000
-);
-
-
-/* --------------------------------------------------
-   DEBUG MESSAGE
--------------------------------------------------- */
-
-console.log(
-    "CyberShield Live Monitor JavaScript loaded successfully."
-);
-
+updateMonitorUI({{ monitor | tojson }});
+setInterval(refreshMonitorStatus, 2000);
 </script>
-
 {% endblock %}

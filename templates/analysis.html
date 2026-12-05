@@ -1,947 +1,123 @@
 {% extends "base.html" %}
 
 {% block title %}Analysis | CyberShield AI{% endblock %}
+{% block page_name %}Network Analysis{% endblock %}
 
 {% block content %}
-
-<style>
-/* ==========================================
-   CYBERSHIELD AI - ANALYSIS PAGE
-========================================== */
-
-.analysis-page {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    max-width: 1440px;
-    margin: 0 auto;
-    color: #eaf1ff;
-}
-
-.analysis-page * {
-    box-sizing: border-box;
-}
-
-.analysis-page .analysis-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-
-.analysis-page .eyebrow {
-    color: #60a5fa;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.35px;
-    margin: 0 0 8px;
-    text-transform: uppercase;
-}
-
-.analysis-page h1 {
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: 750;
-    letter-spacing: -.65px;
-    margin: 0 0 9px;
-}
-
-.analysis-page h2 {
-    font-size: 18px;
-    margin: 0;
-}
-
-.analysis-page .subtext {
-    color: #94a3b8;
-    font-size: 13px;
-    line-height: 1.6;
-    margin: 0;
-}
-
-.analysis-page .status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid rgba(34,197,94,.22);
-    border-radius: 30px;
-    background: rgba(34,197,94,.08);
-    color: #86efac;
-    font-size: 11px;
-    font-weight: 760;
-    white-space: nowrap;
-}
-
-.analysis-page .status-pill.offline {
-    border-color: rgba(251,113,133,.25);
-    background: rgba(239,68,68,.08);
-    color: #fda4af;
-}
-
-.analysis-page .status-pill.offline .status-dot {
-    background: #fb7185;
-    box-shadow: 0 0 8px rgba(251,113,133,.45);
-}
-
-.analysis-page .status-dot {
-    height: 8px;
-    width: 8px;
-    background: #4ade80;
-    border-radius: 50%;
-    box-shadow: 0 0 10px rgba(74,222,128,.6);
-}
-
-.analysis-page .analysis-panel {
-    background: linear-gradient(145deg, #111d30, #0e192a);
-    border: 1px solid #293b55;
-    border-radius: 12px;
-    padding: 24px;
-}
-
-.analysis-page .panel-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 17px;
-    flex-wrap: wrap;
-}
-
-/* UPLOAD SECTION */
-
-.analysis-page .upload-panel {
-    background:
-        radial-gradient(
-            circle at top right,
-            rgba(37,99,235,.13),
-            transparent 42%
-        ),
-        #111d33;
-}
-
-.analysis-page .upload-area {
-    border: 1px dashed #405875;
-    border-radius: 11px;
-    padding: 39px 24px;
-    text-align: center;
-    background: rgba(7,17,31,.32);
-    transition: border-color .18s ease, background .18s ease;
-}
-
-.analysis-page .upload-area:hover {
-    border-color: #60a5fa;
-    background: rgba(37,99,235,.08);
-}
-
-.analysis-page .upload-icon {
-    width: 55px;
-    height: 55px;
-    border-radius: 15px;
-    display: grid;
-    place-items: center;
-    margin: 0 auto 15px;
-    background: rgba(59,130,246,.15);
-    color: #60a5fa;
-    font-size: 25px;
-}
-
-.analysis-page .upload-area h3 {
-    font-size: 16px;
-    font-weight: 720;
-    margin: 0 0 8px;
-}
-
-.analysis-page .upload-area p {
-    max-width: 650px;
-    margin: 0 auto 17px;
-    font-size: 12px;
-    line-height: 1.6;
-    color: #94a3b8;
-}
-
-.analysis-page .file-input {
-    display: none;
-}
-
-.analysis-page .choose-file {
-    display: inline-block;
-    background: #1b2c45;
-    color: #dbeafe;
-    border: 1px solid #405875;
-    border-radius: 8px;
-    padding: 10px 16px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.analysis-page .choose-file:hover {
-    background: #314d78;
-}
-
-.analysis-page .selected-file {
-    margin-top: 16px;
-    color: #93c5fd;
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-.analysis-page .upload-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.analysis-page .upload-info {
-    color: #94a3b8;
-    font-size: 11px;
-}
-
-.analysis-page .analyze-btn {
-    background: #2563b9;
-    color: white;
-    border: 1px solid #3974d4;
-    border-radius: 9px;
-    padding: 11px 20px;
-    font-size: 12px;
-    font-weight: 760;
-    cursor: pointer;
-    transition: .2s ease;
-}
-
-.analysis-page .analyze-btn:hover {
-    transform: translateY(-1px);
-    background: #2e73ce;
-    border-color: #5791eb;
-}
-
-.analysis-page .analyze-btn:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-    transform: none;
-}
-
-/* RESULT SECTION */
-
-.analysis-page .result-banner {
-    border: 1px solid rgba(34,197,94,.3);
-    background: rgba(34,197,94,.07);
-    border-radius: 13px;
-    padding: 19px;
-    margin-bottom: 20px;
-}
-
-.analysis-page .result-banner h3 {
-    font-size: 17px;
-    margin: 0 0 6px;
-    color: #86efac;
-}
-
-.analysis-page .result-banner p {
-    color: #a7f3d0;
-    font-size: 12px;
-    margin: 0;
-    overflow-wrap: anywhere;
-}
-
-.analysis-page .result-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
-    gap: 14px;
-}
-
-.analysis-page .result-card {
-    background: rgba(7,17,31,.36);
-    border: 1px solid rgba(148,163,184,.15);
-    border-radius: 10px;
-    padding: 18px;
-    min-width: 0;
-}
-
-.analysis-page .result-card .label {
-    color: #94a3b8;
-    font-size: 11px;
-    margin: 0 0 12px;
-}
-
-.analysis-page .result-card .number {
-    font-size: 26px;
-    font-weight: 800;
-    margin: 0 0 7px;
-    overflow-wrap: anywhere;
-}
-
-.analysis-page .result-card .detail {
-    color: #94a3b8;
-    font-size: 10px;
-}
-
-.analysis-page .number.blue {
-    color: #60a5fa;
-}
-
-.analysis-page .number.red {
-    color: #fb7185;
-}
-
-.analysis-page .number.green {
-    color: #4ade80;
-}
-
-.analysis-page .number.orange {
-    color: #fbbf24;
-}
-
-/* VISUAL ANALYSIS */
-
-.analysis-page .visual-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 17px;
-    margin-top: 18px;
-}
-
-.analysis-page .visual-card {
-    background: rgba(7,17,31,.30);
-    border: 1px solid rgba(148,163,184,.15);
-    border-radius: 10px;
-    padding: 20px;
-    min-width: 0;
-}
-
-.analysis-page .visual-card h3 {
-    font-size: 14px;
-    margin: 0 0 20px;
-}
-
-.analysis-page .chart-layout {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    flex-wrap: wrap;
-    min-height: 185px;
-}
-
-.analysis-page .donut-chart {
-    width: 150px;
-    height: 150px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    position: relative;
-    display: grid;
-    place-items: center;
-}
-
-.analysis-page .donut-chart::before {
-    content: "";
-    position: absolute;
-    width: 102px;
-    height: 102px;
-    border-radius: 50%;
-    background: #172640;
-}
-
-.analysis-page .donut-center {
-    position: relative;
-    z-index: 1;
-    text-align: center;
-}
-
-.analysis-page .donut-center strong {
-    display: block;
-    font-size: 21px;
-}
-
-.analysis-page .donut-center span {
-    font-size: 10px;
-    color: #94a3b8;
-}
-
-.analysis-page .legend {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.analysis-page .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 11px;
-    color: #cbd5e1;
-}
-
-.analysis-page .legend-dot {
-    height: 9px;
-    width: 9px;
-    border-radius: 3px;
-    flex-shrink: 0;
-}
-
-.analysis-page .legend-item strong {
-    display: block;
-    color: white;
-    margin-top: 4px;
-}
-
-/* THREAT SEVERITY */
-
-.analysis-page .severity-box {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    background: #1d304c;
-    border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 13px;
-}
-
-.analysis-page .severity-icon {
-    height: 42px;
-    width: 42px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border-radius: 11px;
-    background: rgba(251,113,133,.12);
-    color: #fb7185;
-    font-size: 20px;
-}
-
-.analysis-page .severity-box strong {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 5px;
-}
-
-.analysis-page .severity-box span {
-    color: #94a3b8;
-    font-size: 10px;
-}
-
-.analysis-page .progress-item {
-    margin-top: 17px;
-}
-
-.analysis-page .progress-label {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 11px;
-    margin-bottom: 8px;
-    color: #cbd5e1;
-}
-
-.analysis-page .progress-track {
-    height: 8px;
-    background: #293d5c;
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-.analysis-page .progress-fill {
-    height: 100%;
-    border-radius: 20px;
-}
-
-/* ATTACK BREAKDOWN */
-
-.analysis-page .attack-list {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.analysis-page .attack-row {
-    display: grid;
-    grid-template-columns: minmax(120px,1fr) 2fr auto;
-    align-items: center;
-    gap: 14px;
-}
-
-.analysis-page .attack-name {
-    font-size: 12px;
-    color: #dbeafe;
-    overflow-wrap: anywhere;
-}
-
-.analysis-page .attack-count {
-    font-size: 12px;
-    font-weight: 700;
-    color: #fca5a5;
-    text-align: right;
-}
-
-.analysis-page .attack-track {
-    height: 8px;
-    background: #293d5c;
-    border-radius: 20px;
-    overflow: hidden;
-}
-
-.analysis-page .attack-fill {
-    height: 100%;
-    background: linear-gradient(90deg,#2563eb,#60a5fa);
-    border-radius: 20px;
-}
-
-/* CONFIDENCE */
-
-.analysis-page .confidence-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    background: #172640;
-    border: 1px solid #2b405f;
-    border-radius: 12px;
-    padding: 18px;
-    margin-top: 18px;
-}
-
-.analysis-page .confidence-summary strong {
-    font-size: 24px;
-    color: #60a5fa;
-}
-
-.analysis-page .confidence-summary span {
-    display: block;
-    font-size: 11px;
-    color: #94a3b8;
-    margin-top: 5px;
-}
-
-/* THREAT RECORDS */
-
-.analysis-page .filter-row {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 18px;
-}
-
-.analysis-page .filter-control {
-    width: 100%;
-    min-width: 0;
-    padding: 11px 12px;
-    background: #172640;
-    color: #eaf1ff;
-    border: 1px solid #344967;
-    border-radius: 8px;
-    font-size: 12px;
-    outline: none;
-}
-
-.analysis-page .filter-control:focus {
-    border-color: #60a5fa;
-}
-
-.analysis-page .records-count {
-    font-size: 11px;
-    color: #94a3b8;
-    margin-bottom: 12px;
-}
-
-.analysis-page .history-table-wrap {
-    overflow-x: auto;
-}
-
-/* COMPACT THREAT TABLE */
-
-.analysis-page #threatRecords .history-table-wrap {
-    max-height: 360px;
-    overflow: auto;
-    border: 1px solid #2b405f;
-    border-radius: 10px;
-}
-
-.analysis-page #threatRecords .history-table thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: #172640;
-}
-
-.analysis-page #threatRecords .history-table td,
-.analysis-page #threatRecords .history-table th {
-    white-space: nowrap;
-}
-
-.analysis-page #threatRecords .history-table td:nth-child(3),
-.analysis-page #threatRecords .history-table td:nth-child(4) {
-    max-width: 130px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.analysis-page .history-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
-
-.analysis-page .history-table th {
-    text-align: left;
-    padding: 13px 12px;
-    color: #9aabc1;
-    font-size: 11px;
-    font-weight: 700;
-    border-bottom: 1px solid #2b405f;
-    text-transform: uppercase;
-    letter-spacing: .7px;
-}
-
-.analysis-page .history-table td {
-    padding: 15px 12px;
-    font-size: 12px;
-    border-bottom: 1px solid rgba(43,64,95,.6);
-    color: #dbeafe;
-    vertical-align: middle;
-}
-
-.analysis-page .history-table tr:last-child td {
-    border-bottom: none;
-}
-
-.analysis-page .history-table tr:hover td {
-    background: rgba(59,130,246,.04);
-}
-
-.analysis-page .file-name {
-    font-weight: 700;
-    overflow-wrap: anywhere;
-}
-
-.analysis-page .history-status {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    background: rgba(34,197,94,.1);
-    color: #4ade80;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.analysis-page .threat-badge {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    background: rgba(251,113,133,.12);
-    color: #fb7185;
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.analysis-page .confidence-cell {
-    min-width: 115px;
-}
-
-.analysis-page .confidence-value {
-    color: #93c5fd;
-    font-weight: 700;
-}
-
-.analysis-page .confidence-mini-track {
-    height: 5px;
-    background: #293d5c;
-    border-radius: 10px;
-    margin-top: 6px;
-    overflow: hidden;
-}
-
-.analysis-page .confidence-mini-fill {
-    height: 100%;
-    background: #3b82f6;
-    border-radius: 10px;
-}
-
-.analysis-page .detail-btn {
-    border: 1px solid #3b5277;
-    background: #263b5d;
-    color: #dbeafe;
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-size: 10px;
-    cursor: pointer;
-}
-
-.analysis-page .detail-btn:hover {
-    background: #314d78;
-}
-
-.analysis-page .empty-state {
-    text-align: center;
-    padding: 35px 15px;
-    color: #94a3b8;
-    font-size: 12px;
-}
-
-/* RECORD DETAIL MODAL */
-
-.analysis-page .detail-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(2,8,23,.82);
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.analysis-page .detail-modal.active {
-    display: flex;
-}
-
-.analysis-page .detail-modal-content {
-    width: min(650px,100%);
-    max-height: 85vh;
-    overflow-y: auto;
-    background: #111d33;
-    border: 1px solid #344967;
-    border-radius: 15px;
-    padding: 23px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.4);
-}
-
-.analysis-page .detail-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.analysis-page .detail-modal-header h3 {
-    font-size: 17px;
-    margin: 0;
-}
-
-.analysis-page .modal-close {
-    border: 0;
-    background: #263b5d;
-    color: white;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 18px;
-}
-
-.analysis-page .detail-grid {
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: 12px;
-}
-
-.analysis-page .detail-field {
-    background: #172640;
-    border: 1px solid #2b405f;
-    border-radius: 9px;
-    padding: 13px;
-    min-width: 0;
-}
-
-.analysis-page .detail-field span {
-    display: block;
-    color: #94a3b8;
-    font-size: 10px;
-    margin-bottom: 7px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-}
-
-.analysis-page .detail-field strong {
-    display: block;
-    color: #eaf1ff;
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-/* RESPONSIVE */
-
-@media(max-width: 900px) {
-    .analysis-page .result-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
-
-    .analysis-page .visual-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-@media(max-width: 650px) {
-    .analysis-page .analysis-panel {
-        padding: 18px;
-    }
-
-    .analysis-page h1 {
-        font-size: 26px;
-    }
-
-    .analysis-page .result-card .number {
-        font-size: 21px;
-    }
-
-    .analysis-page .upload-footer {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .analysis-page .analyze-btn {
-        width: 100%;
-    }
-
-    .analysis-page .filter-row {
-        grid-template-columns: 1fr;
-    }
-
-    .analysis-page .attack-row {
-        grid-template-columns: 1fr auto;
-    }
-
-    .analysis-page .attack-track {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    .analysis-page .detail-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .analysis-page .confidence-summary {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-</style>
-
-
-<div class="analysis-page">
+<div class="page-stack">
 
     <!-- PAGE HEADER -->
-
-    <section class="analysis-header">
-
-        <div>
-            <p class="eyebrow">Security operations / detection</p>
-
-            <h1>Network analysis</h1>
-
-            <p class="subtext">
+    <section class="page-header">
+        <div class="page-heading">
+            <p class="page-eyebrow">Security Operations / Detection</p>
+            <h1 class="page-title">Network analysis</h1>
+            <p class="page-subtitle">
                 Review flow datasets with the multiclass detection model.
                 Treat classifications as investigation leads, not confirmed incidents.
             </p>
         </div>
 
-        <div class="status-pill{% if not model_ready %} offline{% endif %}">
-            <span class="status-dot"></span>
+        <div class="status-pill {{ 'success' if model_ready else 'offline' }}">
+            <span class="status-dot" aria-hidden="true"></span>
             {% if model_ready %}Model ready{% else %}Model unavailable{% endif %}
         </div>
-
     </section>
-
 
     <!-- NETWORK FLOW FILE UPLOAD -->
-
-    <section class="analysis-panel upload-panel">
-
-        <div class="panel-heading">
+    <section class="panel">
+        <div class="panel-head">
             <div>
-                <p class="eyebrow">DATASET PROCESSING</p>
-                <h2>Upload Network Dataset</h2>
+                <p class="page-eyebrow" style="margin-bottom: 4px;">Dataset Processing</p>
+                <h2 class="panel-title">Upload Network Dataset</h2>
             </div>
-
-            <span class="status-pill">
-                MULTIPLE FORMATS
-            </span>
+            <span class="status-pill info">Multiple Formats Supported</span>
         </div>
 
-        <form
-            method="POST"
-            action="{{ url_for('analysis') }}"
-            enctype="multipart/form-data"
-            id="analysisUploadForm"
-        >
+        <div class="panel-body">
+            <form method="POST"
+                  action="{{ url_for('analysis') }}"
+                  enctype="multipart/form-data"
+                  id="analysisUploadForm"
+                  novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
+                <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="Upload network-flow file">
+                    <div class="dropzone-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            <path d="M12 15V4m0 0l-4 4m4-4l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
 
-            <div class="upload-area">
+                    <h3 style="margin: 0 0 6px; font-size: 15.5px; font-weight: 600; color: var(--text-heading);">Drop a network-flow dataset here, or browse</h3>
+                    <p style="margin: 0 auto; max-width: 560px; font-size: 13px; color: var(--text-secondary);">
+                        Requires the model's structured flow features. Raw PCAP/PCAPNG and PDF files are not supported.
+                    </p>
 
-                <div class="upload-icon">⇧</div>
+                    <div class="format-chips" aria-hidden="true">
+                        <span class="format-chip">.csv</span>
+                        <span class="format-chip">.tsv</span>
+                        <span class="format-chip">.json</span>
+                        <span class="format-chip">.jsonl</span>
+                        <span class="format-chip">.xlsx</span>
+                        <span class="format-chip">.parquet</span>
+                        <span class="format-chip">.log</span>
+                    </div>
 
-                <h3>Select a network-flow file</h3>
+                    <label for="dataset" class="btn btn-sm" id="chooseFileLabel">Choose File</label>
+                    <input
+                        type="file"
+                        id="dataset"
+                        name="dataset"
+                        style="display: none;"
+                        accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.parquet,.log,.txt"
+                        required
+                    >
 
-                <p>
-                    CSV, TSV, JSON/JSONL, Excel, Parquet, or delimited logs
-                    with the model's required flow features.
-                    Raw PCAP/PCAPNG and PDF files are not supported.
-                </p>
-
-                <label for="dataset" class="choose-file">
-                    Choose File
-                </label>
-
-                <input
-                    type="file"
-                    id="dataset"
-                    name="dataset"
-                    class="file-input"
-                    accept=".csv,.tsv,.json,.jsonl,.ndjson,.xlsx,.parquet,.log,.txt"
-                    required
-                >
-
-                <div class="selected-file" id="selectedFile">
-                    No file selected
+                    <div id="selectedFileContainer">
+                        <div class="selected-file-pill" id="selectedFile" style="display: none;">
+                            <span id="selectedFileName">No file selected</span>
+                            <button type="button" id="clearFileBtn" class="notice-dismiss" aria-label="Clear selected file" title="Remove file">&times;</button>
+                        </div>
+                    </div>
                 </div>
 
-            </div>
+                <div class="notice error" id="uploadInlineError" style="display: none; margin-top: 14px; margin-bottom: 0;">
+                    <div class="notice-body">
+                        <span class="notice-dot" aria-hidden="true"></span>
+                        <span id="uploadInlineErrorText"></span>
+                    </div>
+                </div>
 
-            <div class="upload-footer">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 16px;">
+                    <div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted);">
+                        <span>Max upload: <strong style="color: var(--text-heading);">100 MB</strong></span>
+                        <span>Max records: <strong style="color: var(--text-heading);">1,000,000</strong></span>
+                        <span>Schema: <strong style="color: var(--text-heading);">CIC-IDS2017 flow features</strong></span>
+                    </div>
 
-                <span class="upload-info">
-                    Maximum upload size: 100 MB
-                    <br>
-                    Maximum records: 1,000,000
-                    <br>
-                    Structured network-flow features required
-                </span>
+                    <button type="submit"
+                            class="btn btn-primary"
+                            id="analyzeButton"
+                            {% if not model_ready %}disabled{% endif %}>
+                        <span>Analyze Dataset</span>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 12h14m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
 
-                <button
-                    type="submit"
-                    class="analyze-btn"
-                    id="analyzeButton"
-                    {% if not model_ready %}disabled{% endif %}
-                >
-                    Analyze Dataset →
-                </button>
-
-            </div>
-
-            {% if not model_ready %}
-                <p style="color:#fb7185;font-size:12px;margin-top:15px;">
-                    The trained ML model is unavailable.
-                    Please train the model first.
-                </p>
-            {% endif %}
-
-        </form>
-
+                {% if not model_ready %}
+                    <p style="color: var(--danger-text); font-size: 13px; margin: 14px 0 0;">
+                        The trained ML model is unavailable. Please train the model first.
+                    </p>
+                {% endif %}
+            </form>
+        </div>
     </section>
 
-
-    <!-- ANALYSIS RESULT -->
-
+    <!-- ANALYSIS RESULTS -->
     {% if result %}
-
         {% set total = result.total_records %}
         {% set threats = result.threats_detected %}
         {% set benign = result.below_review_threshold %}
@@ -953,940 +129,691 @@
 
         {% if threat_pct >= 50 %}
             {% set severity = "High candidate volume" %}
-            {% set severity_color = "#fb7185" %}
+            {% set severity_badge = "badge-critical" %}
         {% elif threat_pct >= 10 %}
             {% set severity = "Elevated candidate volume" %}
-            {% set severity_color = "#fb923c" %}
+            {% set severity_badge = "badge-high" %}
         {% elif threat_pct > 0 %}
             {% set severity = "Some candidates" %}
-            {% set severity_color = "#fbbf24" %}
+            {% set severity_badge = "badge-medium" %}
         {% else %}
             {% set severity = "No candidates" %}
-            {% set severity_color = "#4ade80" %}
+            {% set severity_badge = "badge-resolved" %}
         {% endif %}
 
-        <section class="analysis-panel">
-
-            <div class="panel-heading">
-
+        <section class="panel">
+            <div class="panel-head">
                 <div>
-                    <p class="eyebrow">MACHINE LEARNING OUTPUT</p>
-                    <h2>Analysis Results</h2>
+                    <p class="page-eyebrow" style="margin-bottom: 4px;">Machine Learning Output</p>
+                    <h2 class="panel-title">Analysis Results · <span class="mono" style="font-size: 13.5px; color: var(--accent-text);">{{ result.filename }}</span></h2>
                 </div>
-
-                <span class="history-status">
-                    ANALYSIS COMPLETED
-                </span>
-
+                <span class="badge badge-completed">ANALYSIS COMPLETED</span>
             </div>
 
-
-            <div class="result-banner">
-
-                <h3>✓ Dataset successfully analyzed</h3>
-
-                <p>
-                    File: {{ result.filename }}
-                </p>
-
-                <p class="subtext">
-                    Screening thresholds are provisional raw scores.
-                    Review candidates manually; neither tier confirms an incident.
-                </p>
-
-                <p class="subtext">
-                    {% if model_alerts_enabled %}
-                        Higher-score candidates are also saved to Alerts.
-                    {% else %}
-                        Persistent model alerts are disabled; review candidates
-                        remain available in this analysis.
-                    {% endif %}
-                </p>
-
-            </div>
-
-
-            <!-- RESULT CARDS -->
-
-            <div class="result-grid">
-
-                <div class="result-card">
-                    <p class="label">Total Records</p>
-                    <p class="number blue">
-                        {{ "{:,}".format(total) }}
-                    </p>
-                    <span class="detail">Network flows analyzed</span>
-                </div>
-
-                <div class="result-card">
-                    <p class="label">Review Candidates</p>
-                    <p class="number red">
-                        {{ "{:,}".format(threats) }}
-                    </p>
-                    <span class="detail">
-                        Aggregate raw attack score ≥
-                        {{ "%.0f"|format(result.review_score_threshold * 100) }}%
-                    </span>
-                </div>
-
-                <div class="result-card">
-                    <p class="label">Higher-Score Candidates</p>
-                    <p class="number orange">
-                        {{ "{:,}".format(higher_score) }}
-                    </p>
-                    <span class="detail">
-                        Aggregate raw score ≥
-                        {{ "%.0f"|format(result.higher_score_threshold * 100) }}%;
-                        manual review required
-                    </span>
-                </div>
-
-                <div class="result-card">
-                    <p class="label">Below Review Threshold</p>
-                    <p class="number green">
-                        {{ "{:,}".format(benign) }}
-                    </p>
-                    <span class="detail">Not flagged; not proof of benign activity</span>
-                </div>
-
-                <div class="result-card">
-                    <p class="label">Skipped Records</p>
-                    <p class="number orange">
-                        {{ "{:,}".format(skipped) }}
-                    </p>
-                    <span class="detail">No usable feature values</span>
-                </div>
-
-            </div>
-
-
-            <!-- CHARTS -->
-
-            <div class="visual-grid">
-
-                <div class="visual-card">
-
-                    <h3>Screening Summary</h3>
-
-                    <div class="chart-layout">
-
-                        <div
-                            class="donut-chart"
-                            style="
-                                background:
-                                conic-gradient(
-                                    #fb7185 0% {{ threat_pct }}%,
-                                    #4ade80 {{ threat_pct }}% 100%
-                                );
-                            "
-                        >
-
-                            <div class="donut-center">
-                                <strong>
-                                    {{ "%.1f"|format(threat_pct) }}%
-                                </strong>
-                                <span>Review candidates</span>
-                            </div>
-
-                        </div>
-
-                        <div class="legend">
-
-                            <div class="legend-item">
-                                <span
-                                    class="legend-dot"
-                                    style="background:#fb7185;"
-                                ></span>
-                                <div>
-                                    Review candidates
-                                    <strong>{{ "{:,}".format(threats) }}</strong>
-                                </div>
-                            </div>
-
-                            <div class="legend-item">
-                                <span
-                                    class="legend-dot"
-                                    style="background:#4ade80;"
-                                ></span>
-                                <div>
-                                    Below threshold
-                                    <strong>{{ "{:,}".format(benign) }}</strong>
-                                </div>
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- CANDIDATE VOLUME -->
-
-                <div class="visual-card">
-
-                    <h3>Candidate Volume Context</h3>
-
-                    <div class="severity-box">
-
-                        <div class="severity-icon">⚠</div>
-
+            <div class="panel-body" style="display: grid; gap: 18px;">
+                <div class="notice success" style="margin-bottom: 0;">
+                    <div class="notice-body">
+                        <span class="notice-dot" aria-hidden="true"></span>
                         <div>
-                            <strong style="color:{{ severity_color }};">
-                                {{ severity }}
-                            </strong>
-
-                            <span>
-                                Share of records meeting a review threshold;
-                                not an incident severity score.
-                            </span>
+                            <strong>Dataset screened successfully.</strong>
+                            Screening thresholds are provisional raw scores — review candidates manually; neither tier confirms an incident.
+                            {% if model_alerts_enabled %}
+                                Higher-score candidates are also saved to Alerts.
+                            {% else %}
+                                Persistent model alerts are disabled; review candidates remain available in this analysis.
+                            {% endif %}
                         </div>
-
                     </div>
-
-                    <div class="progress-item">
-
-                        <div class="progress-label">
-                            <span>Review candidates</span>
-                            <strong>{{ "%.2f"|format(threat_pct) }}%</strong>
-                        </div>
-
-                        <div class="progress-track">
-                            <div
-                                class="progress-fill"
-                                style="
-                                    width:{{ threat_pct }}%;
-                                    background:#fb7185;
-                                "
-                            ></div>
-                        </div>
-
-                    </div>
-
-                    <div class="progress-item">
-
-                        <div class="progress-label">
-                            <span>Below threshold</span>
-                            <strong>{{ "%.2f"|format(benign_pct) }}%</strong>
-                        </div>
-
-                        <div class="progress-track">
-                            <div
-                                class="progress-fill"
-                                style="
-                                    width:{{ benign_pct }}%;
-                                    background:#4ade80;
-                                "
-                            ></div>
-                        </div>
-
-                    </div>
-
                 </div>
 
-            </div>
+                <!-- RESULT METRICS -->
+                <div class="analysis-kpis">
+                    <div class="substat-box">
+                        <div class="substat-label">Total Records</div>
+                        <div class="substat-val">{{ "{:,}".format(total) }}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Network flows analyzed</div>
+                    </div>
 
+                    <div class="substat-box">
+                        <div class="substat-label">Review Candidates</div>
+                        <div class="substat-val danger">{{ "{:,}".format(threats) }}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                            Aggregate score ≥ {{ "%.0f"|format(result.review_score_threshold * 100) }}%
+                        </div>
+                    </div>
 
-            <!-- ATTACK TYPE BREAKDOWN -->
+                    <div class="substat-box">
+                        <div class="substat-label">Higher-Score Tier</div>
+                        <div class="substat-val" style="color: var(--warning-text);">{{ "{:,}".format(higher_score) }}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                            Aggregate score ≥ {{ "%.0f"|format(result.higher_score_threshold * 100) }}%
+                        </div>
+                    </div>
 
-            <section class="visual-card" style="margin-top:18px;">
+                    <div class="substat-box">
+                        <div class="substat-label">Below Threshold</div>
+                        <div class="substat-val" style="color: var(--success-text);">{{ "{:,}".format(benign) }}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Not flagged; not proof of benign</div>
+                    </div>
 
-                <h3>Suggested Attack Categories</h3>
+                    <div class="substat-box">
+                        <div class="substat-label">Skipped Records</div>
+                        <div class="substat-val" style="color: var(--text-secondary);">{{ "{:,}".format(skipped) }}</div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">No usable feature values</div>
+                    </div>
+                </div>
 
-                <p class="subtext" style="margin-bottom:20px;">
-                    Suggested subtypes for review candidates; categories
-                    are model outputs, not confirmed incidents.
-                </p>
+                <!-- INTERACTIVE CHARTS -->
+                <div class="visual-grid-2">
+                    <div class="substat-box" style="padding: 18px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h3 style="margin: 0; font-size: 14.5px; color: var(--text-heading);">Screening Summary</h3>
+                            <span style="font-size: 11.5px; color: var(--text-muted);">Hover segments</span>
+                        </div>
 
-                {% if result.attack_breakdown %}
+                        <div class="svg-donut-wrap">
+                            {% set radius = 64 %}
+                            {% set circ = 402.12 %}
+                            {% set threat_arc = (threat_pct / 100.0) * circ %}
+                            {% set benign_arc = circ - threat_arc %}
 
-                    <div class="attack-list">
-
-                        {% for attack in result.attack_breakdown %}
-
-                            <div class="attack-row">
-
-                                <div class="attack-name">
-                                    {{ attack.attack_type }}
+                            <div class="svg-donut-box">
+                                <svg viewBox="0 0 164 164" width="164" height="164" aria-label="Screening distribution chart">
+                                    <circle cx="82" cy="82" r="{{ radius }}" fill="none" stroke="var(--border-subtle)" stroke-width="16"></circle>
+                                    <circle id="donutBenignSeg"
+                                            cx="82" cy="82" r="{{ radius }}"
+                                            fill="none"
+                                            stroke="var(--accent)"
+                                            stroke-width="16"
+                                            stroke-dasharray="{{ benign_arc }} {{ circ }}"
+                                            stroke-dashoffset="-{{ threat_arc }}"
+                                            transform="rotate(-90 82 82)"
+                                            style="cursor: pointer; transition: stroke-width 0.16s ease;"></circle>
+                                    <circle id="donutThreatSeg"
+                                            cx="82" cy="82" r="{{ radius }}"
+                                            fill="none"
+                                            stroke="var(--danger)"
+                                            stroke-width="16"
+                                            stroke-dasharray="{{ threat_arc }} {{ circ }}"
+                                            transform="rotate(-90 82 82)"
+                                            style="cursor: pointer; transition: stroke-width 0.16s ease;"></circle>
+                                </svg>
+                                <div class="svg-donut-center">
+                                    <strong id="donutCenterVal">{{ "%.1f"|format(threat_pct) }}%</strong>
+                                    <span id="donutCenterLbl">Review candidates</span>
                                 </div>
-
-                                <div class="attack-track">
-                                    <div
-                                        class="attack-fill"
-                                        style="width:{{ attack.percentage }}%;"
-                                    ></div>
-                                </div>
-
-                                <div class="attack-count">
-                                    {{ "{:,}".format(attack.count) }}
-                                    ({{ "%.1f"|format(attack.percentage) }}%)
-                                    <small>
-                                        · higher-score:
-                                        {{ "{:,}".format(attack.higher_score_count) }}
-                                    </small>
-                                </div>
-
                             </div>
 
-                        {% endfor %}
-
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--danger);"></span>
+                                    <div>
+                                        <div style="font-size: 12px; color: var(--text-secondary);">Review candidates</div>
+                                        <strong class="mono" style="font-size: 14.5px; color: var(--text-heading);">{{ "{:,}".format(threats) }}</strong>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--accent);"></span>
+                                    <div>
+                                        <div style="font-size: 12px; color: var(--text-secondary);">Below threshold</div>
+                                        <strong class="mono" style="font-size: 14.5px; color: var(--text-heading);">{{ "{:,}".format(benign) }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                {% else %}
+                    <div class="substat-box" style="padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <h3 style="margin: 0; font-size: 14.5px; color: var(--text-heading);">Candidate Volume Context</h3>
+                                <span class="badge {{ severity_badge }}">{{ severity }}</span>
+                            </div>
+                            <p style="margin: 0; font-size: 12.5px; color: var(--text-muted);">
+                                Share of records meeting a review threshold; not an incident severity score.
+                            </p>
+                        </div>
 
-                    <div class="empty-state">
-                        No candidates met the review threshold.
+                        <div style="display: grid; gap: 14px;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
+                                    <span>Review candidates</span>
+                                    <strong class="mono">{{ "%.2f"|format(threat_pct) }}%</strong>
+                                </div>
+                                <div class="progress-bar-track">
+                                    <div class="progress-bar-fill danger" style="width: {{ threat_pct }}%;"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div style="display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 6px;">
+                                    <span>Below threshold</span>
+                                    <strong class="mono">{{ "%.2f"|format(benign_pct) }}%</strong>
+                                </div>
+                                <div class="progress-bar-track">
+                                    <div class="progress-bar-fill success" style="width: {{ benign_pct }}%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-subtle); gap: 12px; flex-wrap: wrap;">
+                            <div>
+                                <div style="font-size: 11px; color: var(--text-muted);">Average raw model score</div>
+                                <strong class="mono" style="font-size: 17px; color: var(--accent-text);">{{ "%.2f"|format(result.average_confidence) }}%</strong>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 11px; color: var(--text-muted);">Candidates displayed</div>
+                                <strong class="mono" style="font-size: 17px; color: var(--text-heading);">{{ "{:,}".format(result.records_displayed) }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CLICKABLE ATTACK CATEGORY BREAKDOWN -->
+                <div class="substat-box" style="padding: 18px;">
+                    <div style="margin-bottom: 12px;">
+                        <h3 style="margin: 0; font-size: 14.5px; color: var(--text-heading);">Suggested Attack Categories</h3>
+                        <p style="margin: 4px 0 0; font-size: 12px; color: var(--text-muted);">
+                            Click any category bar to filter the candidate table below. Categories are model outputs, not confirmed incidents.
+                        </p>
                     </div>
 
-                {% endif %}
-
-            </section>
-
-
-            <!-- CONFIDENCE SUMMARY -->
-
-            <div class="confidence-summary">
-
-                <div>
-                    <strong>
-                        {{ "%.2f"|format(result.average_confidence) }}%
-                    </strong>
-                    <span>
-                        Average raw model score (uncalibrated)
-                    </span>
-                </div>
-
-                <div style="text-align:right;">
-                    <strong>
-                        {{ "{:,}".format(result.records_displayed) }}
-                    </strong>
-                    <span>
-                        Candidate records displayed
-                    </span>
-                </div>
-
-            </div>
-
-            <p class="subtext" style="margin-top:12px;">
-                The displayed score is the maximum class probability returned
-                by the Random Forest model. It is uncalibrated and is not a
-                guarantee that a prediction is correct or malicious.
-            </p>
-
-        </section>
-
-
-        <!-- ANALYSIS HISTORY - MOVED UP -->
-
-        <section class="analysis-panel">
-
-            <div class="panel-heading">
-
-                <div>
-                    <p class="eyebrow">PREVIOUS DATASET SCANS</p>
-                    <h2>Analysis History</h2>
-                </div>
-
-                <span class="status-pill">
-                    {{ runs|length }} RECENT RUNS
-                </span>
-
-            </div>
-
-            {% if runs %}
-
-                <div class="history-table-wrap">
-
-                    <table class="history-table">
-
-                        <thead>
-                            <tr>
-                                <th>Dataset</th>
-                                <th>Records</th>
-                                <th>Threats</th>
-                                <th>Threat Rate</th>
-                                <th>Date</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {% for run in runs %}
-
-                                {% set run_rate = (
-                                    run.threats_detected / run.total_records * 100
-                                ) if run.total_records else 0 %}
-
-                                <tr>
-
-                                    <td>
-                                        <div class="file-name">
-                                            {{ run.filename }}
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        {{ "{:,}".format(run.total_records) }}
-                                    </td>
-
-                                    <td style="color:#fb7185;font-weight:700;">
-                                        {{ "{:,}".format(run.threats_detected) }}
-                                    </td>
-
-                                    <td>
-                                        {{ "%.2f"|format(run_rate) }}%
-                                    </td>
-
-                                    <td>
-                                        {{ run.created_at|datetime12 }}
-                                    </td>
-
-                                    <td>
-                                        <span class="history-status">
-                                            {{ run.status|upper }}
-                                        </span>
-                                    </td>
-
-                                </tr>
-
+                    {% if result.attack_breakdown %}
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            {% for attack in result.attack_breakdown %}
+                                <div class="attack-bar-row"
+                                     role="button"
+                                     tabindex="0"
+                                     data-attack-chip="{{ attack.attack_type|lower }}"
+                                     title="Click to filter records by {{ attack.attack_type }}">
+                                    <div style="font-weight: 600; font-size: 13px; color: var(--text-heading);">
+                                        {{ attack.attack_type }}
+                                    </div>
+                                    <div class="progress-bar-track" style="height: 6px;">
+                                        <div class="progress-bar-fill" style="width: {{ attack.percentage }}%;"></div>
+                                    </div>
+                                    <div class="mono" style="font-size: 12px; color: var(--danger-text); text-align: right; white-space: nowrap;">
+                                        {{ "{:,}".format(attack.count) }} ({{ "%.1f"|format(attack.percentage) }}%)
+                                        <span style="color: var(--text-muted); font-size: 11px;">· higher: {{ "{:,}".format(attack.higher_score_count) }}</span>
+                                    </div>
+                                </div>
                             {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
+                        </div>
+                    {% else %}
+                        <div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                            No candidates met the review threshold.
+                        </div>
+                    {% endif %}
                 </div>
 
-            {% else %}
-
-                <div class="empty-state">
-                    <p>No analysis history available yet.</p>
-                    <p>
-                        Upload your first network dataset to get started.
-                    </p>
-                </div>
-
-            {% endif %}
-
+                <p style="margin: 0; font-size: 12px; color: var(--text-muted);">
+                    The displayed score is the maximum class probability returned by the Random Forest model. It is uncalibrated and is not a guarantee that a prediction is correct or malicious.
+                </p>
+            </div>
         </section>
-
 
         <!-- DETAILED THREAT RECORDS -->
-
-        <section class="analysis-panel" id="threatRecords">
-
-            <div class="panel-heading">
-
+        <section class="panel" id="threatRecords">
+            <div class="panel-head">
                 <div>
-                    <p class="eyebrow">SECURITY INVESTIGATION</p>
-                    <h2>Detailed Threat Records</h2>
-                    <p class="subtext" style="margin-top:6px;">
-                        Scroll inside the table to inspect individual threats.
-                    </p>
+                    <p class="page-eyebrow" style="margin-bottom: 4px;">Security Investigation</p>
+                    <h2 class="panel-title">Detailed Threat Records</h2>
+                    <p class="panel-desc">Sort columns, filter by category or raw model score, or export visible rows.</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    {% if result.threat_records %}
+                        <button type="button" class="btn btn-sm" id="exportThreatsCsvBtn">Export CSV</button>
+                    {% endif %}
+                    <span class="badge badge-critical">{{ "{:,}".format(threats) }} CANDIDATES</span>
+                </div>
+            </div>
+
+            <div class="panel-body">
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 10px; margin-bottom: 14px;" class="threat-filter-grid">
+                    <div class="search-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+                            <path d="M16 16l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <input type="search" class="field-control" id="threatSearch" placeholder="Search attack type, IP, port, or record...">
+                    </div>
+
+                    <select class="filter-control" id="attackFilter" aria-label="Filter by attack type">
+                        <option value="">All attack types</option>
+                        {% for attack in result.attack_breakdown %}
+                            <option value="{{ attack.attack_type|lower }}">{{ attack.attack_type }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select class="filter-control" id="confidenceFilter" aria-label="Filter by minimum score">
+                        <option value="">All model-score levels</option>
+                        <option value="90">90% and above</option>
+                        <option value="80">80% and above</option>
+                        <option value="70">70% and above</option>
+                    </select>
+
+                    <button type="button" class="btn btn-sm" id="resetThreatFiltersBtn">Reset</button>
                 </div>
 
-                <span class="threat-badge">
-                    {{ "{:,}".format(threats) }} THREATS
-                </span>
+                <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;" id="visibleRecordCount">
+                    Showing {{ result.threat_records|length }} of {{ result.threat_records|length }} displayed review candidates.
+                </div>
 
-            </div>
-
-            <div class="filter-row">
-
-                <input
-                    type="search"
-                    class="filter-control"
-                    id="threatSearch"
-                    placeholder="Search attack type, IP, port or record..."
-                >
-
-                <select
-                    class="filter-control"
-                    id="attackFilter"
-                >
-                    <option value="">All attack types</option>
-
-                    {% for attack in result.attack_breakdown %}
-                        <option value="{{ attack.attack_type|lower }}">
-                            {{ attack.attack_type }}
-                        </option>
-                    {% endfor %}
-
-                </select>
-
-                <select
-                    class="filter-control"
-                    id="confidenceFilter"
-                >
-                    <option value="">All model-score levels</option>
-                    <option value="90">90% and above</option>
-                    <option value="80">80% and above</option>
-                    <option value="70">70% and above</option>
-                </select>
-
-            </div>
-
-            <div class="records-count" id="visibleRecordCount">
-                Showing {{ result.threat_records|length }} of
-                {{ result.threat_records|length }} displayed review candidates.
-            </div>
-
-            {% if result.threat_records %}
-
-                <div class="history-table-wrap">
-
-                    <table class="history-table" id="threatTable">
-
-                        <thead>
-                            <tr>
-                                <th>Record</th>
-                                <th>Suggested Category</th>
-                                <th>Source IP</th>
-                                <th>Destination IP</th>
-                                <th>Protocol</th>
-                                <th>Raw model score*</th>
-                                <th>Review tier</th>
-                                <th>Details</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            {% for record in result.threat_records %}
-
-                                <tr
-                                    class="threat-record-row"
-                                    data-attack="{{ record.attack_type|lower }}"
-                                    data-confidence="{{ record.confidence }}"
-                                >
-
-                                    <td>
-                                        #{{ record.record_number }}
-                                    </td>
-
-                                    <td>
-                                        <span class="threat-badge">
-                                            {{ record.attack_type }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        {{ record.details.source_ip }}
-                                    </td>
-
-                                    <td>
-                                        {{ record.details.destination_ip }}
-                                    </td>
-
-                                    <td>
-                                        {{ record.details.protocol }}
-                                    </td>
-
-                                    <td class="confidence-cell">
-
-                                        <span class="confidence-value">
-                                            {{ "%.2f"|format(record.confidence) }}%
-                                        </span>
-
-                                        <div class="confidence-mini-track">
-                                            <div
-                                                class="confidence-mini-fill"
-                                                style="width:{{ record.confidence }}%;"
-                                            ></div>
-                                        </div>
-
-                                    </td>
-
-                                    <td>
-                                        {{ record.severity }}
-                                    </td>
-
-                                    <td>
-
-                                        <button
-                                            type="button"
-                                            class="detail-btn"
-                                            data-record="{{ loop.index0 }}"
-                                        >
-                                            View details
-                                        </button>
-
-                                    </td>
-
+                {% if result.threat_records %}
+                    <div class="data-table-wrap scroll-y">
+                        <table class="data-table" id="threatTable" data-sortable>
+                            <thead>
+                                <tr>
+                                    <th class="sortable" data-sort-type="number">Record <span class="sort-indicator">⇅</span></th>
+                                    <th class="sortable" data-sort-type="text">Suggested Category <span class="sort-indicator">⇅</span></th>
+                                    <th class="sortable" data-sort-type="text">Source IP <span class="sort-indicator">⇅</span></th>
+                                    <th class="sortable" data-sort-type="text">Destination IP <span class="sort-indicator">⇅</span></th>
+                                    <th class="sortable" data-sort-type="text">Protocol <span class="sort-indicator">⇅</span></th>
+                                    <th class="sortable" data-sort-type="number">Raw score* <span class="sort-indicator">⇅</span></th>
+                                    <th class="sortable" data-sort-type="text">Review tier <span class="sort-indicator">⇅</span></th>
+                                    <th>Details</th>
                                 </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in result.threat_records %}
+                                    <tr class="threat-record-row"
+                                        data-attack="{{ record.attack_type|lower }}"
+                                        data-confidence="{{ record.confidence }}">
+                                        <td class="mono" data-sort-value="{{ record.record_number }}">#{{ record.record_number }}</td>
+                                        <td data-sort-value="{{ record.attack_type }}">
+                                            <span class="badge badge-critical">{{ record.attack_type }}</span>
+                                        </td>
+                                        <td class="mono" style="font-size: 12px;">{{ record.details.source_ip }}</td>
+                                        <td class="mono" style="font-size: 12px;">{{ record.details.destination_ip }}</td>
+                                        <td><span class="badge">{{ record.details.protocol }}</span></td>
+                                        <td data-sort-value="{{ record.confidence }}" style="min-width: 120px;">
+                                            <div style="display: flex; align-items: center; gap: 8px;">
+                                                <span class="mono" style="font-size: 12px; color: var(--accent-text); font-weight: 600;">
+                                                    {{ "%.2f"|format(record.confidence) }}%
+                                                </span>
+                                                <div class="progress-bar-track" style="flex: 1; height: 5px;">
+                                                    <div class="progress-bar-fill" style="width: {{ record.confidence }}%;"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ record.severity }}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-sm detail-btn" data-record="{{ loop.index0 }}">
+                                                Inspect
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
 
-                            {% endfor %}
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                {% if result.threats_detected > result.records_displayed %}
-
-                    <p class="subtext" style="margin-top:15px;">
-                        Showing the first {{ result.records_displayed }}
-                        candidates out of {{ "{:,}".format(result.threats_detected) }}
-                        total review candidates. The aggregate statistics above
-                        include all analyzed records.
-                    </p>
-
+                    {% if result.threats_detected > result.records_displayed %}
+                        <p style="margin: 14px 0 0; font-size: 12.5px; color: var(--text-muted);">
+                            Showing the first {{ result.records_displayed }} candidates out of {{ "{:,}".format(result.threats_detected) }} total review candidates. The aggregate statistics above include all analyzed records.
+                        </p>
+                    {% endif %}
+                {% else %}
+                    <div style="padding: 28px; text-align: center; color: var(--text-muted); font-size: 13px;">
+                        No records met the current review threshold.
+                    </div>
                 {% endif %}
-
-            {% else %}
-
-                <div class="empty-state">
-                    No records met the current review threshold.
-                </div>
-
-            {% endif %}
-
+            </div>
         </section>
 
-
         <!-- THREAT DETAIL MODAL -->
-
-        <div class="detail-modal" id="detailModal">
-
-            <div class="detail-modal-content">
-
-                <div class="detail-modal-header">
-
-                    <h3>Threat Record Details</h3>
-
-                    <button
-                        type="button"
-                        class="modal-close"
-                        id="modalClose"
-                        aria-label="Close details"
-                    >
-                        ×
-                    </button>
-
+        <div class="cs-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+            <div class="cs-modal">
+                <div class="cs-modal-header">
+                    <div>
+                        <h3 id="detailModalTitle">Threat Record Details</h3>
+                        <div id="detailModalSub" class="mono" style="font-size: 12px; color: var(--accent-text); margin-top: 3px;"></div>
+                    </div>
+                    <button type="button" class="cs-modal-close" id="modalClose" aria-label="Close details">&times;</button>
                 </div>
-
-                <div class="detail-grid" id="detailGrid"></div>
-
+                <div class="cs-modal-body">
+                    <div class="detail-grid" id="detailGrid"></div>
+                </div>
             </div>
-
         </div>
 
         <script id="threatRecordData" type="application/json">
             {{ result.threat_records|tojson }}
         </script>
+    {% endif %}
 
-    {% else %}
-
-        <!-- EMPTY ANALYSIS HISTORY -->
-
-        <section class="analysis-panel">
-
-            <div class="panel-heading">
-
-                <div>
-                    <p class="eyebrow">PREVIOUS DATASET SCANS</p>
-                    <h2>Analysis History</h2>
-                </div>
-
-                <span class="status-pill">
-                    {{ runs|length }} RECENT RUNS
-                </span>
-
+    <!-- ANALYSIS HISTORY -->
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <p class="page-eyebrow" style="margin-bottom: 4px;">Previous Dataset Scans</p>
+                <h2 class="panel-title">Analysis History</h2>
             </div>
+            <span class="status-pill">{{ runs|length }} RECENT RUNS</span>
+        </div>
 
+        <div class="panel-body">
             {% if runs %}
-
-                <div class="history-table-wrap">
-
-                    <table class="history-table">
-
+                <div class="data-table-wrap">
+                    <table class="data-table" data-sortable>
                         <thead>
                             <tr>
-                                <th>Dataset</th>
-                                <th>Records</th>
-                                <th>Threats</th>
-                                <th>Threat Rate</th>
-                                <th>Date</th>
+                                <th class="sortable" data-sort-type="text">Dataset <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="number">Records <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="number">Candidates <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="number">Candidate Rate <span class="sort-indicator">⇅</span></th>
+                                <th class="sortable" data-sort-type="text">Date <span class="sort-indicator">⇅</span></th>
                                 <th>Status</th>
                             </tr>
                         </thead>
-
                         <tbody>
-
                             {% for run in runs %}
-
-                                {% set run_rate = (
-                                    run.threats_detected / run.total_records * 100
-                                ) if run.total_records else 0 %}
-
+                                {% set run_rate = (run.threats_detected / run.total_records * 100) if run.total_records else 0 %}
                                 <tr>
-
-                                    <td>
-                                        <div class="file-name">
-                                            {{ run.filename }}
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        {{ "{:,}".format(run.total_records) }}
-                                    </td>
-
-                                    <td style="color:#fb7185;font-weight:700;">
+                                    <td style="font-weight: 600; color: var(--text-heading);">{{ run.filename }}</td>
+                                    <td class="mono" data-sort-value="{{ run.total_records }}">{{ "{:,}".format(run.total_records) }}</td>
+                                    <td class="mono" data-sort-value="{{ run.threats_detected }}" style="color: var(--danger-text); font-weight: 600;">
                                         {{ "{:,}".format(run.threats_detected) }}
                                     </td>
-
-                                    <td>
-                                        {{ "%.2f"|format(run_rate) }}%
-                                    </td>
-
-                                    <td>
-                                        {{ run.created_at|datetime12 }}
-                                    </td>
-
-                                    <td>
-                                        <span class="history-status">
-                                            {{ run.status|upper }}
-                                        </span>
-                                    </td>
-
+                                    <td class="mono" data-sort-value="{{ '%.4f'|format(run_rate) }}">{{ "%.2f"|format(run_rate) }}%</td>
+                                    <td style="color: var(--text-secondary); white-space: nowrap;">{{ run.created_at|datetime12 }}</td>
+                                    <td><span class="badge badge-completed">{{ run.status|upper }}</span></td>
                                 </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             {% else %}
-
                 <div class="empty-state">
-                    <p>No analysis history available yet.</p>
-                    <p>
-                        Upload your first network dataset to get started.
-                    </p>
+                    <div class="empty-state-title">No analysis history available yet</div>
+                    <p class="empty-state-copy">Upload your first network dataset above to get started.</p>
                 </div>
-
             {% endif %}
-
-        </section>
-
-    {% endif %}
+        </div>
+    </section>
 
 </div>
 
+<style>
+@media (max-width: 820px) {
+    .threat-filter-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
-    // ------------------------------------------
-    // NETWORK FLOW FILE SELECTION
-    // ------------------------------------------
-
+    const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("dataset");
     const selectedFile = document.getElementById("selectedFile");
+    const selectedFileName = document.getElementById("selectedFileName");
+    const clearFileBtn = document.getElementById("clearFileBtn");
     const analyzeButton = document.getElementById("analyzeButton");
     const uploadForm = document.getElementById("analysisUploadForm");
+    const inlineError = document.getElementById("uploadInlineError");
+    const inlineErrorText = document.getElementById("uploadInlineErrorText");
 
-    if (fileInput && selectedFile && analyzeButton && uploadForm) {
+    function showUploadError(msg) {
+        if (inlineError && inlineErrorText) {
+            inlineErrorText.textContent = msg;
+            inlineError.style.display = "flex";
+        }
+    }
 
-        fileInput.addEventListener("change", function () {
+    function hideUploadError() {
+        if (inlineError) inlineError.style.display = "none";
+    }
 
-            if (fileInput.files.length > 0) {
-
-                const file = fileInput.files[0];
-
-                selectedFile.textContent =
-                    file.name + " (" +
-                    (file.size / (1024 * 1024)).toFixed(2) +
-                    " MB)";
-
-                analyzeButton.disabled = false;
-
-            } else {
-
-                selectedFile.textContent = "No file selected";
-                analyzeButton.disabled = true;
-
+    function updateSelectedFileUI() {
+        hideUploadError();
+        if (fileInput && fileInput.files.length > 0) {
+            const file = fileInput.files[0];
+            if (selectedFileName) {
+                selectedFileName.textContent = file.name + " (" + (file.size / (1024 * 1024)).toFixed(2) + " MB)";
             }
+            if (selectedFile) selectedFile.style.display = "inline-flex";
+            if (analyzeButton) analyzeButton.disabled = false;
+        } else {
+            if (selectedFile) selectedFile.style.display = "none";
+        }
+    }
 
+    fileInput?.addEventListener("change", updateSelectedFileUI);
+
+    clearFileBtn?.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (fileInput) fileInput.value = "";
+        updateSelectedFileUI();
+    });
+
+    if (dropZone && fileInput) {
+        dropZone.addEventListener("click", function (e) {
+            if (e.target.closest("#chooseFileLabel") || e.target.closest("#clearFileBtn")) return;
+            fileInput.click();
         });
 
-        uploadForm.addEventListener("submit", function (event) {
+        dropZone.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                fileInput.click();
+            }
+        });
 
+        ["dragenter", "dragover"].forEach(function (evtName) {
+            dropZone.addEventListener(evtName, function (e) {
+                e.preventDefault();
+                dropZone.classList.add("drag-over");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(function (evtName) {
+            dropZone.addEventListener(evtName, function (e) {
+                e.preventDefault();
+                dropZone.classList.remove("drag-over");
+            });
+        });
+
+        dropZone.addEventListener("drop", function (e) {
+            const files = e.dataTransfer?.files;
+            if (files && files.length > 0) {
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(files[0]);
+                    fileInput.files = dt.files;
+                } catch (err) {}
+                updateSelectedFileUI();
+            }
+        });
+    }
+
+    if (uploadForm && fileInput && analyzeButton) {
+        uploadForm.addEventListener("submit", function (event) {
+            hideUploadError();
             if (!fileInput.files.length) {
                 event.preventDefault();
-                alert("Please select a supported flow-data file first.");
+                showUploadError("Please select a supported flow-data file first.");
                 return;
             }
 
             const file = fileInput.files[0];
-
-            const supportedExtensions = [
-                ".csv", ".tsv", ".json", ".jsonl", ".ndjson",
-                ".xlsx", ".parquet", ".log", ".txt"
-            ];
-            const extension = file.name
-                .toLowerCase()
-                .slice(file.name.lastIndexOf("."));
+            const supportedExtensions = [".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".xlsx", ".parquet", ".log", ".txt"];
+            const dotIdx = file.name.lastIndexOf(".");
+            const extension = dotIdx >= 0 ? file.name.toLowerCase().slice(dotIdx) : "";
 
             if (!supportedExtensions.includes(extension)) {
                 event.preventDefault();
-                alert(
-                    "Choose a supported flow-data file. " +
-                    "Raw PCAP/PCAPNG and PDF files are not supported."
-                );
+                showUploadError("Choose a supported flow-data file. Raw PCAP/PCAPNG and PDF files are not supported.");
                 return;
             }
 
             if (file.size === 0) {
                 event.preventDefault();
-                alert("The selected file is empty.");
+                showUploadError("The selected file is empty.");
                 return;
             }
 
             if (file.size > 100 * 1024 * 1024) {
                 event.preventDefault();
-                alert("The file exceeds the 100 MB upload limit.");
+                showUploadError("The file exceeds the 100 MB upload limit.");
                 return;
             }
 
             analyzeButton.disabled = true;
-            analyzeButton.textContent = "Analyzing dataset...";
-
+            analyzeButton.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Analyzing dataset...</span>';
         });
-
     }
 
+    const donutThreat = document.getElementById("donutThreatSeg");
+    const donutBenign = document.getElementById("donutBenignSeg");
+    const donutVal = document.getElementById("donutCenterVal");
+    const donutLbl = document.getElementById("donutCenterLbl");
 
-    // ------------------------------------------
-    // THREAT RECORD SEARCH AND FILTERING
-    // ------------------------------------------
+    if (donutThreat && donutBenign && donutVal && donutLbl) {
+        const defaultVal = donutVal.textContent;
+        const defaultLbl = donutLbl.textContent;
+        const benignPctText = "{{ '%.1f'|format(result.below_review_threshold / result.total_records * 100) if result and result.total_records else '0.0' }}%";
+
+        donutThreat.addEventListener("mouseenter", function () {
+            donutThreat.setAttribute("stroke-width", "19");
+            donutVal.textContent = defaultVal;
+            donutLbl.textContent = "Review candidates";
+        });
+        donutThreat.addEventListener("mouseleave", function () {
+            donutThreat.setAttribute("stroke-width", "16");
+        });
+
+        donutBenign.addEventListener("mouseenter", function () {
+            donutBenign.setAttribute("stroke-width", "19");
+            donutVal.textContent = benignPctText;
+            donutLbl.textContent = "Below threshold";
+        });
+        donutBenign.addEventListener("mouseleave", function () {
+            donutBenign.setAttribute("stroke-width", "16");
+            donutVal.textContent = defaultVal;
+            donutLbl.textContent = defaultLbl;
+        });
+    }
 
     const threatSearch = document.getElementById("threatSearch");
     const attackFilter = document.getElementById("attackFilter");
     const confidenceFilter = document.getElementById("confidenceFilter");
+    const resetBtn = document.getElementById("resetThreatFiltersBtn");
+    const threatRows = Array.from(document.querySelectorAll(".threat-record-row"));
+    const visibleRecordCount = document.getElementById("visibleRecordCount");
+    const attackChips = Array.from(document.querySelectorAll("[data-attack-chip]"));
 
-    const threatRows = Array.from(
-        document.querySelectorAll(".threat-record-row")
-    );
-
-    const visibleRecordCount = document.getElementById(
-        "visibleRecordCount"
-    );
+    function syncActiveCategoryChip() {
+        const current = attackFilter ? attackFilter.value.toLowerCase() : "";
+        attackChips.forEach(function (chip) {
+            chip.classList.toggle("active-filter", Boolean(current) && chip.dataset.attackChip === current);
+        });
+    }
 
     function filterThreatRecords() {
-
-        if (!threatRows.length) {
-            return;
-        }
-
-        const searchValue = threatSearch
-            ? threatSearch.value.toLowerCase().trim()
-            : "";
-
-        const selectedAttack = attackFilter
-            ? attackFilter.value.toLowerCase()
-            : "";
-
-        const minimumConfidence = confidenceFilter
-            ? Number(confidenceFilter.value || 0)
-            : 0;
+        if (!threatRows.length) return;
+        const searchValue = threatSearch ? threatSearch.value.toLowerCase().trim() : "";
+        const selectedAttack = attackFilter ? attackFilter.value.toLowerCase() : "";
+        const minimumConfidence = confidenceFilter ? Number(confidenceFilter.value || 0) : 0;
 
         let visibleCount = 0;
-
         threatRows.forEach(function (row) {
-
             const rowText = row.textContent.toLowerCase();
             const rowAttack = row.dataset.attack || "";
-            const rowConfidence = Number(
-                row.dataset.confidence || 0
-            );
+            const rowConfidence = Number(row.dataset.confidence || 0);
 
-            const matchesSearch = rowText.includes(searchValue);
-
-            const matchesAttack = (
-                !selectedAttack ||
-                rowAttack === selectedAttack
-            );
-
-            const matchesConfidence = (
-                rowConfidence >= minimumConfidence
-            );
-
-            const visible = (
-                matchesSearch &&
-                matchesAttack &&
-                matchesConfidence
-            );
-
+            const visible = (!searchValue || rowText.includes(searchValue)) &&
+                (!selectedAttack || rowAttack === selectedAttack) &&
+                (rowConfidence >= minimumConfidence);
             row.style.display = visible ? "" : "none";
-
-            if (visible) {
-                visibleCount++;
-            }
-
+            if (visible) visibleCount++;
         });
 
         if (visibleRecordCount) {
-            visibleRecordCount.textContent =
-                "Showing " + visibleCount +
-                " of " + threatRows.length +
-                " displayed threat records.";
+            visibleRecordCount.textContent = "Showing " + visibleCount + " of " + threatRows.length + " displayed review candidates.";
         }
-
+        syncActiveCategoryChip();
     }
 
-    if (threatSearch) {
-        threatSearch.addEventListener("input", filterThreatRecords);
+    threatSearch?.addEventListener("input", filterThreatRecords);
+    attackFilter?.addEventListener("change", filterThreatRecords);
+    confidenceFilter?.addEventListener("change", filterThreatRecords);
+
+    resetBtn?.addEventListener("click", function () {
+        if (threatSearch) threatSearch.value = "";
+        if (attackFilter) attackFilter.value = "";
+        if (confidenceFilter) confidenceFilter.value = "";
+        filterThreatRecords();
+    });
+
+    attackChips.forEach(function (chip) {
+        function toggleCategory() {
+            if (!attackFilter) return;
+            const val = chip.dataset.attackChip || "";
+            attackFilter.value = attackFilter.value === val ? "" : val;
+            filterThreatRecords();
+            document.getElementById("threatRecords")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        chip.addEventListener("click", toggleCategory);
+        chip.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleCategory();
+            }
+        });
+    });
+
+    const exportThreatsBtn = document.getElementById("exportThreatsCsvBtn");
+    if (exportThreatsBtn && window.CyberShieldUI) {
+        exportThreatsBtn.addEventListener("click", function () {
+            const headers = ["Record", "Suggested Category", "Source IP", "Destination IP", "Protocol", "Raw Score", "Review Tier"];
+            const csvRows = threatRows
+                .filter(function (r) { return r.style.display !== "none"; })
+                .map(function (r) {
+                    const cells = r.children;
+                    return [
+                        cells[0].textContent.trim(),
+                        cells[1].textContent.trim(),
+                        cells[2].textContent.trim(),
+                        cells[3].textContent.trim(),
+                        cells[4].textContent.trim(),
+                        cells[5].textContent.trim(),
+                        cells[6].textContent.trim()
+                    ];
+                });
+            window.CyberShieldUI.exportCsv("cybershield_threat_candidates.csv", headers, csvRows);
+        });
     }
-
-    if (attackFilter) {
-        attackFilter.addEventListener("change", filterThreatRecords);
-    }
-
-    if (confidenceFilter) {
-        confidenceFilter.addEventListener("change", filterThreatRecords);
-    }
-
-
-    // ------------------------------------------
-    // THREAT DETAIL MODAL
-    // ------------------------------------------
 
     const detailModal = document.getElementById("detailModal");
     const detailGrid = document.getElementById("detailGrid");
+    const detailModalSub = document.getElementById("detailModalSub");
     const modalClose = document.getElementById("modalClose");
-
-    const recordDataElement = document.getElementById(
-        "threatRecordData"
-    );
+    const recordDataElement = document.getElementById("threatRecordData");
 
     let records = [];
-
     if (recordDataElement) {
-
         try {
             records = JSON.parse(recordDataElement.textContent);
         } catch (error) {
             console.error("Could not read threat record data:", error);
         }
-
     }
 
     function openRecordDetails(index) {
-
         const record = records[index];
+        if (!record || !detailModal || !detailGrid) return;
 
-        if (!record || !detailModal || !detailGrid) {
-            return;
+        if (detailModalSub) {
+            detailModalSub.textContent =
+                (record.details.source_ip || "N/A") + ":" + (record.details.source_port || "*") +
+                " → " +
+                (record.details.destination_ip || "N/A") + ":" + (record.details.destination_port || "*") +
+                " · " + (record.details.protocol || "N/A");
         }
 
         const fields = {
-            "Record number": record.record_number,
+            "Record number": "#" + record.record_number,
             "Suggested category": record.attack_type,
             "Raw model score": record.confidence + "%",
             "Review tier": record.severity,
@@ -1901,78 +828,35 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
         detailGrid.innerHTML = "";
-
         Object.entries(fields).forEach(function ([label, value]) {
-
             const field = document.createElement("div");
-            field.className = "detail-field";
+            field.className = "detail-cell";
 
             const fieldLabel = document.createElement("span");
             fieldLabel.textContent = label;
 
             const fieldValue = document.createElement("strong");
-            fieldValue.textContent = (
-                value === null ||
-                value === undefined ||
-                value === ""
-            ) ? "N/A" : String(value);
+            fieldValue.className = label.includes("IP") || label.includes("port") || label.includes("Record") ? "mono" : "";
+            fieldValue.textContent = (value === null || value === undefined || value === "") ? "N/A" : String(value);
 
             field.appendChild(fieldLabel);
             field.appendChild(fieldValue);
-
             detailGrid.appendChild(field);
-
         });
 
         detailModal.classList.add("active");
-
     }
 
     document.querySelectorAll(".detail-btn").forEach(function (button) {
-
         button.addEventListener("click", function () {
-
-            const index = Number(button.dataset.record);
-
-            openRecordDetails(index);
-
+            openRecordDetails(Number(button.dataset.record));
         });
-
     });
 
-    function closeModal() {
-
-        if (detailModal) {
-            detailModal.classList.remove("active");
-        }
-
-    }
-
-    if (modalClose) {
-        modalClose.addEventListener("click", closeModal);
-    }
-
-    if (detailModal) {
-
-        detailModal.addEventListener("click", function (event) {
-
-            if (event.target === detailModal) {
-                closeModal();
-            }
-
-        });
-
-    }
-
-    document.addEventListener("keydown", function (event) {
-
-        if (event.key === "Escape") {
-            closeModal();
-        }
-
-    });
-
+    function closeModal() { detailModal?.classList.remove("active"); }
+    modalClose?.addEventListener("click", closeModal);
+    detailModal?.addEventListener("click", function (event) { if (event.target === detailModal) closeModal(); });
+    document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeModal(); });
 });
 </script>
-
 {% endblock %}
