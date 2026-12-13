@@ -1,59 +1,61 @@
 /* ============================================================================
-   CYBERSHIELD AI — PRECISION ENTERPRISE SECURITY DESIGN SYSTEM
-   Refined Architectural Light Mode (Default) & Obsidian Dark Mode
+   CYBERSHIELD AI — HANNYA THEME DESIGN SYSTEM
+   Obsidian Void + Luminous Emerald Particle Field & Crisp Alabaster Light Mode
 ============================================================================ */
 
 :root {
     color-scheme: light;
 
-    /* Surfaces */
-    --bg-app: #f6f7f9;
-    --bg-sidebar: #fcfcfd;
-    --bg-topbar: rgba(255, 255, 255, 0.88);
+    /* Surfaces (Alabaster Jade Light Mode) */
+    --bg-app: #f4f7f5;
+    --bg-sidebar: #fafcfb;
+    --bg-topbar: rgba(250, 252, 251, 0.88);
     --bg-surface: #ffffff;
-    --bg-surface-2: #f8f9fb;
-    --bg-elevated: #f1f3f6;
+    --bg-surface-2: #f5f8f6;
+    --bg-elevated: #ebf2ee;
     --bg-input: #ffffff;
-    --bg-hover: rgba(17, 24, 39, 0.035);
+    --bg-hover: rgba(4, 120, 87, 0.045);
 
-    --surface-panel: #ffffff;
-    --surface-kpi: #ffffff;
-    --surface-substat: #f8f9fb;
+    --surface-panel: rgba(255, 255, 255, 0.94);
+    --surface-kpi: rgba(255, 255, 255, 0.94);
+    --surface-substat: #f5f8f6;
     --surface-table-wrap: #ffffff;
-    --surface-table-head: #f8f9fb;
-    --surface-footer: #fcfcfd;
-    --surface-auth-showcase: #ffffff;
-    --surface-auth-card: #ffffff;
-    --surface-backdrop: rgba(15, 23, 42, 0.42);
-    --surface-cmd-trigger: #f3f4f6;
-    --surface-user-card: #f8f9fb;
+    --surface-table-head: #f2f6f4;
+    --surface-footer: #fafcfb;
+    --surface-auth-showcase: rgba(255, 255, 255, 0.95);
+    --surface-auth-card: rgba(255, 255, 255, 0.96);
+    --surface-backdrop: rgba(5, 6, 7, 0.48);
+    --surface-cmd-trigger: #eef3f0;
+    --surface-user-card: #f5f8f6;
 
     /* Borders */
-    --border-subtle: #e5e7eb;
-    --border-default: #d1d5db;
-    --border-strong: #9ca3af;
+    --border-subtle: #dde6e1;
+    --border-default: #c7d6ce;
+    --border-strong: #93aba0;
 
     /* Typography Colors */
-    --text-heading: #111827;
-    --text-primary: #1f2937;
-    --text-secondary: #4b5563;
-    --text-muted: #6b7280;
-    --text-label: #374151;
+    --text-heading: #0c1410;
+    --text-primary: #1a241f;
+    --text-secondary: #43524a;
+    --text-muted: #65756d;
+    --text-label: #2c3a33;
 
-    /* Primary CTA (Graphite Ink in Light Mode) */
-    --cta-bg: #111827;
-    --cta-hover: #1f2937;
+    /* Primary CTA */
+    --cta-bg: #047857;
+    --cta-hover: #065f46;
     --cta-text: #ffffff;
-    --cta-border: #111827;
+    --cta-border: #047857;
 
-    /* Brand & Semantic Accents (Precision Emerald + Teal) */
+    /* Brand & Semantic Accents (Hannya Emerald + Steel Telemetry) */
     --accent: #059669;
     --accent-hover: #047857;
     --accent-light: #10b981;
     --accent-text: #047857;
-    --accent-soft: rgba(5, 150, 105, 0.08);
-    --accent-border: rgba(5, 150, 105, 0.25);
-    --accent-ring: rgba(5, 150, 105, 0.16);
+    --accent-soft: rgba(5, 150, 105, 0.09);
+    --accent-border: rgba(5, 150, 105, 0.28);
+    --accent-ring: rgba(5, 150, 105, 0.18);
+    --hannya-steel: #2e6fa8;
+    --hannya-steel-bg: rgba(46, 111, 168, 0.10);
 
     --success: #16a34a;
     --success-light: #16a34a;
@@ -75,23 +77,23 @@
     --danger-text: #b91c1c;
     --danger-soft: rgba(220, 38, 38, 0.08);
 
-    --scrollbar-thumb: #d1d5db;
-    --scrollbar-thumb-hover: #9ca3af;
+    --scrollbar-thumb: #c7d6ce;
+    --scrollbar-thumb-hover: #93aba0;
 
     /* Layout & Radii */
     --sidebar-width: 248px;
     --sidebar-collapsed: 72px;
     --topbar-height: 60px;
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
+    --radius-xs: 5px;
+    --radius-sm: 7px;
+    --radius-md: 9px;
+    --radius-lg: 12px;
     --radius-pill: 999px;
 
-    /* Subtle Crisp Shadows */
-    --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
-    --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.06), 0 1px 3px rgba(17, 24, 39, 0.04);
-    --shadow-lg: 0 20px 45px rgba(17, 24, 39, 0.14), 0 2px 8px rgba(17, 24, 39, 0.06);
+    /* Crisp Hairline Shadows */
+    --shadow-sm: 0 1px 2px rgba(5, 6, 7, 0.04);
+    --shadow-md: 0 6px 20px rgba(5, 6, 7, 0.06), 0 1px 3px rgba(5, 6, 7, 0.04);
+    --shadow-lg: 0 22px 48px rgba(5, 6, 7, 0.16), 0 2px 8px rgba(5, 6, 7, 0.06);
 
     /* Fonts */
     --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -101,59 +103,61 @@
 :root[data-theme="dark"] {
     color-scheme: dark;
 
-    /* Surfaces */
-    --bg-app: #09090b;
-    --bg-sidebar: #0c0c0f;
-    --bg-topbar: rgba(12, 12, 15, 0.88);
-    --bg-surface: #121216;
-    --bg-surface-2: #17171c;
-    --bg-elevated: #1e1e24;
-    --bg-input: #0d0d11;
-    --bg-hover: rgba(255, 255, 255, 0.04);
+    /* Surfaces (Hannya Pitch-Black Void & Translucent Charcoal Panels) */
+    --bg-app: #050607;
+    --bg-sidebar: rgba(8, 10, 11, 0.94);
+    --bg-topbar: rgba(5, 6, 7, 0.84);
+    --bg-surface: rgba(14, 17, 19, 0.88);
+    --bg-surface-2: #0d1112;
+    --bg-elevated: #14191b;
+    --bg-input: #080a0b;
+    --bg-hover: rgba(52, 245, 154, 0.055);
 
-    --surface-panel: #121216;
-    --surface-kpi: #121216;
-    --surface-substat: #0d0d11;
-    --surface-table-wrap: #121216;
-    --surface-table-head: #17171c;
-    --surface-footer: #0c0c0f;
-    --surface-auth-showcase: #121216;
-    --surface-auth-card: #121216;
-    --surface-backdrop: rgba(0, 0, 0, 0.72);
-    --surface-cmd-trigger: #17171c;
-    --surface-user-card: #17171c;
+    --surface-panel: rgba(14, 17, 19, 0.86);
+    --surface-kpi: rgba(14, 17, 19, 0.86);
+    --surface-substat: rgba(9, 12, 13, 0.90);
+    --surface-table-wrap: rgba(12, 15, 17, 0.90);
+    --surface-table-head: #101416;
+    --surface-footer: rgba(5, 6, 7, 0.88);
+    --surface-auth-showcase: rgba(8, 10, 11, 0.92);
+    --surface-auth-card: rgba(14, 17, 19, 0.90);
+    --surface-backdrop: rgba(0, 0, 0, 0.78);
+    --surface-cmd-trigger: #0e1214;
+    --surface-user-card: #0e1214;
 
-    /* Borders */
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-default: rgba(255, 255, 255, 0.14);
-    --border-strong: rgba(255, 255, 255, 0.24);
+    /* 1px Hairline Dividers (Hannya Charcoal + Subtle Emerald Rim) */
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-default: rgba(52, 245, 154, 0.22);
+    --border-strong: rgba(52, 245, 154, 0.42);
 
     /* Typography Colors */
-    --text-heading: #fafafa;
-    --text-primary: #e4e4e7;
-    --text-secondary: #a1a1aa;
-    --text-muted: #71717a;
-    --text-label: #d4d4d8;
+    --text-heading: #f3f4f6;
+    --text-primary: #d1d5db;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --text-label: #d1d5db;
 
-    /* Primary CTA (Crisp White Ink in Dark Mode) */
-    --cta-bg: #fafafa;
-    --cta-hover: #e4e4e7;
-    --cta-text: #09090b;
-    --cta-border: #fafafa;
+    /* Primary CTA (Luminous Mint-Emerald Ink) */
+    --cta-bg: #34f59a;
+    --cta-hover: #2ce68d;
+    --cta-text: #050607;
+    --cta-border: #34f59a;
 
-    /* Brand & Semantic Accents */
+    /* Hannya Emerald & Steel-Blue Telemetry Accents */
     --accent: #10b981;
-    --accent-hover: #059669;
-    --accent-light: #34d399;
+    --accent-hover: #2ce68d;
+    --accent-light: #34f59a;
     --accent-text: #34d399;
-    --accent-soft: rgba(16, 185, 129, 0.12);
-    --accent-border: rgba(16, 185, 129, 0.28);
-    --accent-ring: rgba(16, 185, 129, 0.18);
+    --accent-soft: rgba(52, 245, 154, 0.10);
+    --accent-border: rgba(52, 245, 154, 0.30);
+    --accent-ring: rgba(52, 245, 154, 0.20);
+    --hannya-steel: #5599e6;
+    --hannya-steel-bg: rgba(46, 111, 168, 0.18);
 
-    --success: #22c55e;
-    --success-light: #4ade80;
-    --success-text: #86efac;
-    --success-soft: rgba(34, 197, 94, 0.12);
+    --success: #16c172;
+    --success-light: #34f59a;
+    --success-text: #34f59a;
+    --success-soft: rgba(22, 193, 114, 0.12);
 
     --warning: #f59e0b;
     --warning-light: #fbbf24;
@@ -170,12 +174,12 @@
     --danger-text: #fca5a5;
     --danger-soft: rgba(239, 68, 68, 0.12);
 
-    --scrollbar-thumb: #27272a;
-    --scrollbar-thumb-hover: #3f3f46;
+    --scrollbar-thumb: #24292b;
+    --scrollbar-thumb-hover: #35413d;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.4);
-    --shadow-lg: 0 24px 55px rgba(0, 0, 0, 0.65);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 26px 60px rgba(0, 0, 0, 0.78);
 }
 
 /* ============================================================================
@@ -266,10 +270,21 @@ svg {
 ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
 
 /* ============================================================================
-   AUTHENTICATED WORKSPACE SHELL
+   AUTHENTICATED WORKSPACE SHELL & HANNYA AMBIENT FIELD
 ============================================================================ */
 
+#hannyaAmbientCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
 .cs-shell {
+    position: relative;
+    z-index: 1;
     display: flex;
     min-height: 100vh;
     width: 100%;
@@ -286,6 +301,7 @@ svg {
     flex-direction: column;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
     transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -319,9 +335,9 @@ svg {
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: var(--cta-bg);
-    color: var(--cta-text);
-    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface-2);
+    color: var(--accent-light);
+    border: 1px solid var(--accent-border);
 }
 
 .cs-brand-mark svg {
@@ -417,10 +433,10 @@ svg {
 }
 
 .cs-nav-item.active {
-    background: var(--bg-elevated);
+    background: var(--accent-soft);
     color: var(--text-heading);
-    font-weight: 600;
-    border-color: var(--border-subtle);
+    font-weight: 500;
+    border-color: var(--accent-border);
 }
 
 .cs-nav-item.active svg {
@@ -659,14 +675,21 @@ svg {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
     color: var(--text-muted);
     min-width: 0;
 }
 
+.cs-breadcrumb > span:first-child {
+    color: var(--accent-text);
+    font-weight: 500;
+}
+
 .cs-breadcrumb strong {
-    color: var(--text-heading);
-    font-weight: 600;
+    color: var(--text-secondary);
+    font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -775,6 +798,8 @@ svg {
 }
 
 .cs-guest-main {
+    position: relative;
+    z-index: 1;
     flex: 1;
     width: 100%;
     max-width: 1180px;
@@ -796,6 +821,8 @@ body.guest-layout {
 ============================================================================ */
 
 .cs-footer {
+    position: relative;
+    z-index: 1;
     border-top: 1px solid var(--border-subtle);
     background: var(--surface-footer);
     padding: 16px 28px;
@@ -950,21 +977,21 @@ body.guest-layout {
 
 .page-eyebrow {
     margin: 0 0 6px;
-    color: var(--accent-text);
+    color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
 .page-title {
     margin: 0;
     color: var(--text-heading);
-    font-size: clamp(23px, 2.5vw, 28px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
+    font-size: clamp(24px, 2.7vw, 31px);
+    font-weight: 400;
+    letter-spacing: -0.028em;
+    line-height: 1.18;
 }
 
 .page-subtitle {
@@ -1091,8 +1118,14 @@ body.guest-layout {
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
     overflow: hidden;
     min-width: 0;
+    transition: border-color 0.16s ease;
+}
+
+.panel:hover {
+    border-color: rgba(52, 245, 154, 0.18);
 }
 
 .panel-head {
@@ -1152,14 +1185,16 @@ body.guest-layout {
     border-radius: var(--radius-md);
     border: 1px solid var(--border-subtle);
     background: var(--surface-kpi);
+    backdrop-filter: blur(12px);
     box-shadow: var(--shadow-sm);
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
     min-width: 0;
 }
 
 .kpi-card:hover {
     border-color: var(--border-default);
     box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
 }
 
 .kpi-card.is-clickable {
@@ -1277,9 +1312,9 @@ body.guest-layout {
 }
 
 .status-pill.info {
-    border-color: var(--accent-border);
-    background: var(--accent-soft);
-    color: var(--accent-text);
+    border-color: rgba(85, 153, 230, 0.28);
+    background: var(--hannya-steel-bg);
+    color: var(--hannya-steel);
 }
 
 .status-dot {
@@ -1768,14 +1803,15 @@ body.guest-layout {
 }
 
 .auth-showcase {
-    padding: 32px;
+    padding: 28px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--border-subtle);
     background: var(--surface-auth-showcase);
-    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-md);
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
 }
 
 .auth-spec-header {
@@ -1809,9 +1845,9 @@ body.guest-layout {
     margin: 0;
     color: var(--text-heading);
     font-size: clamp(24px, 2.5vw, 30px);
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.22;
+    font-weight: 400;
+    letter-spacing: -0.028em;
+    line-height: 1.2;
 }
 
 .auth-showcase p {
@@ -2666,6 +2702,198 @@ body.guest-layout {
     .cs-topbar-search .cs-kbd {
         display: none;
     }
+}
+
+/* ============================================================================
+   HANNYA PARTICLE STAGE & LIL-GUI HUD
+============================================================================ */
+
+.hannya-stage {
+    position: relative;
+    width: 100%;
+    height: 310px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: #040506;
+    overflow: hidden;
+    user-select: none;
+    cursor: crosshair;
+}
+
+:root:not([data-theme="dark"]) .hannya-stage {
+    background: #eef3f0;
+}
+
+.hannya-stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.hannya-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hannya-hud-top strong {
+    color: var(--accent-text);
+    font-weight: 500;
+}
+
+.hannya-telemetry {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: #78828d;
+    pointer-events: none;
+}
+
+.hannya-telemetry div:first-child {
+    color: var(--accent-text);
+}
+
+/* lil-gui inspired floating parameter drawer */
+.hannya-gui {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 196px;
+    border-radius: 5px;
+    border: 1px solid #2a2c30;
+    background: rgba(20, 21, 23, 0.92);
+    color: #d1d5db;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    overflow: hidden;
+    backdrop-filter: blur(8px);
+}
+
+:root:not([data-theme="dark"]) .hannya-gui {
+    border-color: var(--border-default);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--text-primary);
+}
+
+.hannya-gui-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border: none;
+    border-bottom: 1px solid #2a2c30;
+    background: #1a1b1e;
+    color: #e5e7eb;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: left;
+}
+
+:root:not([data-theme="dark"]) .hannya-gui-head {
+    border-bottom-color: var(--border-subtle);
+    background: var(--bg-surface-2);
+    color: var(--text-heading);
+}
+
+.hannya-gui.is-collapsed .hannya-gui-head {
+    border-bottom: none;
+}
+
+.hannya-gui.is-collapsed .hannya-gui-body {
+    display: none;
+}
+
+.hannya-gui-body {
+    padding: 6px 8px;
+    display: grid;
+    gap: 5px;
+}
+
+.hannya-gui-row {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 6px;
+}
+
+.hannya-gui-row.is-toggle {
+    grid-template-columns: 1fr auto;
+}
+
+.hannya-gui-row label {
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hannya-gui-val {
+    text-align: right;
+    color: #5599e6;
+    font-variant-numeric: tabular-nums;
+}
+
+.hannya-gui-slider {
+    width: 100%;
+    accent-color: #2e6fa8;
+    height: 4px;
+    margin: 0;
+}
+
+.hannya-gui-check {
+    accent-color: #34f59a;
+    margin: 0;
+}
+
+.hannya-gui-reset {
+    margin-top: 2px;
+    width: 100%;
+    padding: 3px 6px;
+    border-radius: 3px;
+    border: 1px solid #2a2c30;
+    background: #1f2226;
+    color: #d1d5db;
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+.hannya-gui-reset:hover {
+    border-color: var(--accent-border);
+    color: var(--accent-text);
+}
+
+:root:not([data-theme="dark"]) .hannya-gui-reset {
+    border-color: var(--border-default);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+}
+
+.hannya-inline-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: 11px;
 }
 
 /* ============================================================================

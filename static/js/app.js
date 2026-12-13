@@ -6,7 +6,7 @@
     "use strict";
 
     const SIDEBAR_STORAGE_KEY = "cybershield_sidebar_collapsed";
-    const THEME_STORAGE_KEY = "cybershield_theme_v2";
+    const THEME_STORAGE_KEY = "cybershield_theme_hannya";
 
     document.addEventListener("DOMContentLoaded", function () {
         initThemeToggle();
@@ -25,7 +25,7 @@
         if (!buttons.length) return;
 
         function getTheme() {
-            return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+            return document.documentElement.dataset.theme === "light" ? "light" : "dark";
         }
 
         function syncButtons(theme) {

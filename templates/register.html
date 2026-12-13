@@ -16,10 +16,47 @@
 
         <div>
             <h2>Provision your personal threat analysis workspace.</h2>
-            <p style="margin-top: 10px;">
-                Each account maintains isolated dataset runs, alert queues, and live
-                monitoring sessions backed by CSRF protection and salted password hashing.
+            <p style="margin-top: 8px;">
+                Isolated dataset runs, alert queues, and live <span class="hannya-inline-tag">Particle.Points</span>
+                telemetry backed by CSRF protection and salted password hashing.
             </p>
+        </div>
+
+        <div class="hannya-stage" data-hannya-stage aria-label="Interactive particle mask">
+            <canvas class="hannya-stage-canvas"></canvas>
+            <div class="hannya-hud-top">
+                <strong>Particle Field</strong>
+                <span>/ Threat Mask</span>
+            </div>
+            <div class="hannya-gui is-collapsed" data-hannya-gui>
+                <button type="button" class="hannya-gui-head" data-hannya-gui-toggle aria-expanded="false">
+                    <span>Particle Field</span>
+                    <span>▾</span>
+                </button>
+                <div class="hannya-gui-body">
+                    <div class="hannya-gui-row is-toggle">
+                        <label for="hannyaHornsReg">horns (mask)</label>
+                        <input id="hannyaHornsReg" class="hannya-gui-check" type="checkbox" data-hannya-ctrl="horns" checked>
+                    </div>
+                    <div class="hannya-gui-row">
+                        <label for="hannyaSpinReg">spin</label>
+                        <input id="hannyaSpinReg" class="hannya-gui-slider" type="range" min="0" max="0.6" step="0.02" value="0.18" data-hannya-ctrl="spin">
+                        <span class="hannya-gui-val" data-hannya-val="spin">0.18</span>
+                    </div>
+                    <div class="hannya-gui-row">
+                        <label for="hannyaCursorReg">cursor</label>
+                        <input id="hannyaCursorReg" class="hannya-gui-slider" type="range" min="0.12" max="0.48" step="0.02" value="0.28" data-hannya-ctrl="cursor">
+                        <span class="hannya-gui-val" data-hannya-val="cursor">0.28</span>
+                    </div>
+                    <button type="button" class="hannya-gui-reset" data-hannya-ctrl="reset">Reset field</button>
+                </div>
+            </div>
+            <div class="hannya-telemetry" aria-hidden="true">
+                <div data-hannya-fps>60 fps</div>
+                <div data-hannya-count>1,950 particles</div>
+                <div data-hannya-displaced>0 displaced</div>
+                <div data-hannya-energy>0.00 energy (idle)</div>
+            </div>
         </div>
 
         <div class="auth-feature-list">

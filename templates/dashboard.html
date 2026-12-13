@@ -226,6 +226,55 @@
 
     </section>
 
+    <!-- PARTICLE SENTINEL -->
+    <section class="panel" aria-label="Particle sentinel">
+        <div class="panel-head">
+            <div>
+                <h2 class="panel-title">Particle Sentinel</h2>
+                <p class="panel-desc">Interactive 2.5D point-cloud mask — move cursor over the field to trigger the disc-void solver</p>
+            </div>
+            <span class="status-pill info">Particle · Points</span>
+        </div>
+        <div class="panel-body" style="padding: 14px;">
+            <div class="hannya-stage" data-hannya-stage style="height: 220px;" aria-label="Interactive particle mask">
+                <canvas class="hannya-stage-canvas"></canvas>
+                <div class="hannya-hud-top">
+                    <strong>Particle Field</strong>
+                    <span>/ Threat Sentinel</span>
+                </div>
+                <div class="hannya-gui is-collapsed" data-hannya-gui>
+                    <button type="button" class="hannya-gui-head" data-hannya-gui-toggle aria-expanded="false">
+                        <span>Particle Field</span>
+                        <span>▾</span>
+                    </button>
+                    <div class="hannya-gui-body">
+                        <div class="hannya-gui-row is-toggle">
+                            <label for="hannyaHornsDash">horns (mask)</label>
+                            <input id="hannyaHornsDash" class="hannya-gui-check" type="checkbox" data-hannya-ctrl="horns" checked>
+                        </div>
+                        <div class="hannya-gui-row">
+                            <label for="hannyaSpinDash">spin</label>
+                            <input id="hannyaSpinDash" class="hannya-gui-slider" type="range" min="0" max="0.6" step="0.02" value="0.18" data-hannya-ctrl="spin">
+                            <span class="hannya-gui-val" data-hannya-val="spin">0.18</span>
+                        </div>
+                        <div class="hannya-gui-row">
+                            <label for="hannyaCursorDash">cursor</label>
+                            <input id="hannyaCursorDash" class="hannya-gui-slider" type="range" min="0.12" max="0.48" step="0.02" value="0.28" data-hannya-ctrl="cursor">
+                            <span class="hannya-gui-val" data-hannya-val="cursor">0.28</span>
+                        </div>
+                        <button type="button" class="hannya-gui-reset" data-hannya-ctrl="reset">Reset field</button>
+                    </div>
+                </div>
+                <div class="hannya-telemetry" aria-hidden="true">
+                    <div data-hannya-fps>60 fps</div>
+                    <div data-hannya-count>1,950 particles</div>
+                    <div data-hannya-displaced>0 displaced</div>
+                    <div data-hannya-energy>0.00 energy (idle)</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- RECENT ALERTS PANEL -->
     <section class="panel" aria-label="Recent security events">
         <div class="panel-head">

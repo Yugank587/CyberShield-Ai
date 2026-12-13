@@ -366,7 +366,7 @@ function drawTelemetryChart() {
 
     const isDark = document.documentElement.dataset.theme === "dark";
 
-    ctx.strokeStyle = isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(24, 24, 27, 0.08)";
+    ctx.strokeStyle = isDark ? "rgba(52, 245, 154, 0.08)" : "rgba(4, 120, 87, 0.09)";
     ctx.lineWidth = 1;
     [0.25, 0.5, 0.75].forEach(function (frac) {
         const y = Math.round(h * frac) + 0.5;
@@ -382,8 +382,8 @@ function drawTelemetryChart() {
     const stepX = w / (telemetryHistory.length - 1);
 
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, isDark ? "rgba(16, 185, 129, 0.30)" : "rgba(5, 150, 105, 0.18)");
-    grad.addColorStop(1, isDark ? "rgba(16, 185, 129, 0.0)" : "rgba(5, 150, 105, 0.0)");
+    grad.addColorStop(0, isDark ? "rgba(52, 245, 154, 0.28)" : "rgba(5, 150, 105, 0.18)");
+    grad.addColorStop(1, isDark ? "rgba(52, 245, 154, 0.0)" : "rgba(5, 150, 105, 0.0)");
 
     ctx.beginPath();
     telemetryHistory.forEach(function (val, idx) {
@@ -405,7 +405,7 @@ function drawTelemetryChart() {
         if (idx === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = isDark ? "#34d399" : "#059669";
+    ctx.strokeStyle = isDark ? "#34f59a" : "#047857";
     ctx.lineWidth = 2;
     ctx.stroke();
 }
